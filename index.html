@@ -750,6 +750,103 @@ body.pub-mode .app{display:none}
 .f-row input[type=date],.f-row input[type=time],.f-row input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;min-width:0;max-width:100%;min-height:42px;line-height:1.3;text-align:left;color:var(--ink,#1a1a1a)}
 .f-row input[type=date]::-webkit-date-and-time-value,.f-row input[type=time]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.3em}
 .f-row input[type=date]::-webkit-calendar-picker-indicator,.f-row input[type=time]::-webkit-calendar-picker-indicator{margin-left:auto}
+
+/* ===== v6.7 (aperçu) : le billet de l'événement ===== */
+.billet{--notch:18px;display:grid;grid-template-columns:1fr minmax(220px,300px);background:var(--navy);color:#fff;border-radius:20px;position:relative;isolation:isolate;;overflow:hidden}
+.billet{grid-template-columns:1fr clamp(220px,28%,300px)}
+.billet-main{padding:26px 30px 24px;min-width:0}
+.billet-type{font-family:var(--f-title);font-style:italic;color:var(--gold-light);font-size:15px;margin-bottom:6px}
+.billet h1,.billet h2{color:#fff;font-size:clamp(24px,3.2vw,34px);line-height:1.12;text-wrap:balance}
+.billet-home h2{font-size:clamp(22px,2.6vw,28px)}
+.billet-when{margin-top:10px;color:#fff;font-weight:600}
+.billet-where{color:rgba(255,255,255,.7);margin-top:2px}
+.billet-prog{display:flex;align-items:center;gap:12px;margin-top:18px;max-width:420px}
+.billet-bar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden}
+.billet-bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.billet-prog span{font-size:13.5px;color:rgba(255,255,255,.8);white-space:nowrap}
+.billet-prog b{color:#fff}
+.billet-ok{margin-top:10px;font-size:13.5px;color:rgba(255,255,255,.78)}
+.billet-ok b{color:var(--gold-light)}
+.billet .hero-acts{margin-top:16px}
+.billet-stub{background:#060B1F;border-left:2px dashed rgba(232,181,44,.45);padding:22px 22px 20px;display:flex;flex-direction:column;justify-content:center;gap:4px;border-radius:0 20px 20px 0}
+.cd{font-family:var(--f-title);font-size:clamp(56px,7vw,84px);line-height:.9;color:var(--gold);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.02em}
+.cd small{font-size:.5em;letter-spacing:0;margin-right:2px;color:var(--gold-light)}
+.cd-live{color:#5BD69A;font-size:40px}
+.cd-end{color:rgba(255,255,255,.6);font-size:36px}
+.cd-l{font-size:13px;color:rgba(255,255,255,.7);margin-bottom:14px}
+.feux{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px}
+.feu{width:15px;height:15px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.feu.vert{background:#2BB673;box-shadow:0 0 10px rgba(43,182,115,.75)}
+.feu.orange{background:#F0A23A;box-shadow:0 0 10px rgba(240,162,58,.7)}
+.feux-txt{font-size:13px;color:rgba(255,255,255,.78);margin-top:8px}
+.feux-txt b{color:#fff}
+.billet-home{cursor:pointer;margin-top:14px}
+.billet-home:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.home-sum{color:var(--ink-2);margin-top:-4px}
+/* le relevé : une seule bande au lieu de 4 cases */
+.kpis.releve{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);gap:0;overflow:hidden}
+.kpis.releve .kpi{border:0;border-radius:0;box-shadow:none;background:none}
+.kpis.releve .kpi+.kpi{border-left:1px solid var(--line)}
+@media (max-width:760px){
+  .billet{grid-template-columns:1fr}
+  .billet-main{padding:22px 20px 20px}
+  .billet-stub{border-left:0;border-top:2px dashed rgba(232,181,44,.45);border-radius:0 0 20px 20px;padding:18px 20px 20px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:center}
+  .billet-stub .cd{grid-row:span 2;font-size:58px}
+  .billet-stub .cd-l{grid-column:2;margin:0;align-self:end}
+  .billet-stub .feux,.billet-stub .feux-txt{grid-column:2}
+  .billet-stub .feux{grid-row:3;grid-column:1 / -1;margin-top:12px}
+  .billet-stub .feux-txt{grid-row:4;grid-column:1 / -1}
+  .kpis.releve{grid-template-columns:1fr 1fr}
+  .kpis.releve .kpi:nth-child(3){border-left:0}
+  .kpis.releve .kpi:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (prefers-reduced-motion:no-preference){.feu.orange{animation:feu-pulse 2.4s ease-in-out infinite}}
+@keyframes feu-pulse{50%{box-shadow:0 0 2px rgba(240,162,58,.3)}}
+
+.billet-stub{position:relative}
+.billet-stub::before,.billet-stub::after{content:"";position:absolute;width:calc(var(--notch)*2);height:calc(var(--notch)*2);border-radius:50%;background:var(--bg);left:calc(var(--notch)*-1 - 1px)}
+.billet-stub::before{top:calc(var(--notch)*-1)}
+.billet-stub::after{bottom:calc(var(--notch)*-1)}
+@media (max-width:760px){
+  .billet-stub::before,.billet-stub::after{top:calc(var(--notch)*-1 - 1px);bottom:auto}
+  .billet-stub::before{left:calc(var(--notch)*-1)}
+  .billet-stub::after{left:auto;right:calc(var(--notch)*-1)}
+  .billet-stub .cd-l{align-self:center}
+}
+
+/* ===== v6.7 : bonnes pratiques « Modern Web Guidance » (Google) ===== */
+/* Fenêtre = <dialog> : le navigateur gère Échap, le clavier et le fond */
+dialog.modal{border:0;margin:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;color:inherit}
+dialog.modal:not([open]){display:none}
+dialog.modal:modal{overscroll-behavior:contain}
+dialog.modal::backdrop{background:rgba(5,7,15,.55);overflow:hidden;overscroll-behavior:contain}
+.modal{background:transparent}
+/* Message en popover : on enlève le style par défaut du navigateur */
+.toast[popover]{inset:auto auto 24px 50%;margin:0;border:0;overflow:visible}
+.toast[popover]:not(:popover-open){display:none}
+/* Erreurs : la case devient rouge seulement après que la personne a écrit */
+.f-row input:user-invalid,.f-row select:user-invalid,.f-row textarea:user-invalid{border-color:var(--red);background:var(--red-soft)}
+/* Les grandes cases de texte grandissent avec le texte */
+textarea{field-sizing:content;min-height:4.5em;max-height:45vh}
+/* Titres coupés de façon équilibrée */
+h1,h2,h3{text-wrap:balance}
+/* Léger fondu quand on change d'écran (jamais si le téléphone demande moins d'animations) */
+@media (prefers-reduced-motion:no-preference){#view.vt{animation:vt-in .22s ease-out}}
+@keyframes vt-in{from{opacity:.001;transform:translateY(6px)}}
+/* Texte lu seulement par les lecteurs d'écran */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* Feux des équipes sur la page Équipes */
+.feux-band{background:var(--navy);color:#fff;border-radius:var(--r-lg);padding:18px 20px;margin:6px 0 16px;display:grid;gap:12px}
+.feux-band .feux-txt{margin:0}
+.feux-noms{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.feux-noms li{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-size:13.5px;cursor:pointer}
+.feux-noms li:hover{background:rgba(255,255,255,.13)}
+.feux-noms .feu{width:12px;height:12px;flex-shrink:0}
+
+.billet-main{position:relative}
+.billet-edit{position:absolute;top:14px;right:14px;color:#fff;background:rgba(255,255,255,.1);border-radius:50%;width:44px;height:44px}
+.billet-edit:hover{background:rgba(255,255,255,.2)}
+.billet-home .billet-type{padding-right:48px}
 </style>
 </head>
 <body>
@@ -791,14 +888,16 @@ body.pub-mode .app{display:none}
   <nav class="tabbar" id="tabbar" aria-label="Navigation rapide"></nav>
 </div>
 
-<div class="modal" id="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="m-title">
+<!-- v6.7 : vraie fenêtre du navigateur (<dialog>) : Échap, clavier et défilement gérés par le navigateur -->
+<dialog class="modal" id="modal" aria-labelledby="m-title">
+  <div class="modal-box">
     <div class="modal-head"><h3 id="m-title"></h3><button type="button" class="icon-btn" data-act="close-modal" aria-label="Fermer">&times;</button></div>
     <form id="m-form" novalidate></form>
   </div>
-</div>
+</dialog>
 <input type="file" id="import-file" accept=".json,application/json" hidden>
-<div class="toast" id="toast" role="status"></div>
+<!-- v6.7 : message en « popover » : toujours au-dessus, même d'une fenêtre ouverte -->
+<div class="toast" id="toast" role="status" popover="manual"></div>
 
 <script>window.BRAND = { id: 'PAMG', edition: 'Pray and Move Generation', storageKey: 'emp_pamg_v2' };
 </script>
@@ -3357,7 +3456,7 @@ var qrcode = function() {
   'use strict';
 
   var B = window.BRAND || {};
-  var APP_VERSION = '6.6';
+  var APP_VERSION = '6.7';
   var KEY = B.storageKey || 'emp_v2';
 
   /* ---------- Outils ---------- */
@@ -3874,6 +3973,38 @@ var qrcode = function() {
     return out.sort(function (a, b) { return rank[a.l] - rank[b.l]; });
   }
 
+
+  /* v6.7 (aperçu) : le « billet » de l'événement : compte à rebours + un feu par équipe. */
+  function feuxOf(ev) {
+    return ev.teams.map(function (t) { var s = tStatus(t); return { t: t, c: (s === 'ok' || s === 'reserveok') ? 'vert' : s === 'reserve' ? 'orange' : 'attente' }; });
+  }
+  function feuxHtml(ev) {
+    var f = feuxOf(ev), r = readiness(ev);
+    if (!f.length) return '<p class="feux-txt">Ajoutez vos équipes : chacune aura son feu.</p>';
+    var lab = { vert: 'OK validé', orange: 'réserve à valider', attente: 'en attente du OK' };
+    return '<ul class="feux" aria-hidden="true">' + f.map(function (x) { return '<li class="feu ' + x.c + '" title="' + esc(x.t.name) + ' : ' + lab[x.c] + '"></li>'; }).join('') + '</ul>' +
+      '<p class="feux-txt"><b>' + r.green + ' sur ' + r.n + '</b> ' + (r.green > 1 ? 'feux verts' : 'feu vert') + (r.res ? ', ' + plur(r.res, 'réserve', 'réserves') + ' à valider' : '') + '</p>';
+  }
+  function feuxBand(ev) {
+    var lab = { vert: 'OK validé', orange: 'réserve à valider', attente: 'en attente du OK' };
+    return '<section class="feux-band" aria-label="Feu vert des équipes">' + feuxHtml(ev) + '<ul class="feux-noms">' + feuxOf(ev).map(function (x) {
+      return '<li data-act="open-team" data-id="' + x.t.id + '" tabindex="0" role="button"><span class="feu ' + x.c + '" aria-hidden="true"></span>' + esc(x.t.name) + '<span class="sr-only"> : ' + lab[x.c] + '</span></li>';
+    }).join('') + '</ul></section>';
+  }
+  function billet(ev, home) {
+    var ph = phase(ev), d = diffDays(today(), ev.start), p = evProg(ev);
+    var big = ph === 'before' ? (d === 0 ? '<b class="cd">Aujourd\'hui</b>' : '<b class="cd"><small>J-</small>' + d + '</b><span class="cd-l">' + (d > 1 ? 'jours avant le début' : 'jour avant le début') + '</span>')
+      : ph === 'live' ? '<b class="cd cd-live">En cours</b><span class="cd-l">L\'événement a lieu maintenant</span>' : '<b class="cd cd-end">Terminé</b>';
+    return '<article class="billet' + (home ? ' billet-home' : '') + '"' + (home ? ' data-act="open-event" data-id="' + ev.id + '" tabindex="0" role="button"' : '') + '>' +
+      '<div class="billet-main"><p class="billet-type">' + esc(EV_TYPES[ev.type] || 'Événement') + '</p>' + (home ? '<h2>' : '<h1>') + esc(ev.name) + (home ? '</h2>' : '</h1>') +
+      '<p class="billet-when">' + fmtDate(ev.start, true) + (ev.end && ev.end !== ev.start ? ' au ' + fmtDate(ev.end, true) : '') + '</p>' + (ev.place ? '<p class="billet-where">' + esc(ev.place) + '</p>' : '') +
+      '<div class="billet-prog"><div class="billet-bar"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></div><span><b>' + p + ' %</b> préparé</span></div>' +
+      (!home && ev.okDeadline ? '<p class="billet-ok">OK des chefs attendu le <b>' + fmtDate(ev.okDeadline) + '</b> (' + rel(ev.okDeadline) + ')</p>' : '') +
+      (home && isOrg() ? '<button class="icon-btn ev-edit billet-edit" data-act="edit-event" data-id="' + ev.id + '" aria-label="Modifier l\'événement" title="Modifier l\'événement (nom, dates, lieu…)">✎</button>' : '') +
+      (!home && isOrg() ? '<div class="hero-acts">' + btn('✎ Modifier l\'événement', 'edit-event', 'btn-gold btn-sm', ' data-id="' + ev.id + '"') + '</div>' : '') + '</div>' +
+      '<div class="billet-stub">' + big + feuxHtml(ev) + '</div></article>';
+  }
+
   /* ---------- Petits morceaux d'interface ---------- */
   function bar(p) { return '<div class="bar' + (p >= 100 ? ' full' : p < 30 ? ' low' : '') + '"><i style="width:' + Math.max(0, Math.min(100, p)) + '%"></i></div>'; }
   function ring(p, dark, label) {
@@ -4009,6 +4140,7 @@ var qrcode = function() {
     renderChrome(ev);
     var V = { home: vHome, catalog: vCatalog, dash: vDash, teams: vTeams, team: vTeam, myteam: vTeam, missions: vMissions, program: vProgram, meetings: vMeetings, budget: vBudget, people: vPeople, live: vLive, debrief: vDebrief, settings: vSettings, roles: vRoles, notify: vNotify, regs: vRegs };
     if (ON.on && isOrg() && ev && (ui.view === 'dash' || ui.view === 'people')) regAuto(); // v6.0 : nombre d'inscrits à jour
+    var vw = $('#view'); if (vw.getAttribute('data-v') !== ui.view) { vw.setAttribute('data-v', ui.view); vw.classList.remove('vt'); void vw.offsetWidth; vw.classList.add('vt'); }
     $('#view').innerHTML = (ui.view !== 'home' && ui.view !== 'settings' ? answerBanner() : '') + (V[ui.view] || vDash)(ev);
     kbdReady($('#view'));
     document.title = (ev && ui.evOpen ? ev.name + ' · ' : '') + 'Event Manager Pro';
@@ -4034,10 +4166,10 @@ var qrcode = function() {
     var up = evs.filter(function (e) { return phase(e) !== 'after'; }), past = evs.filter(function (e) { return phase(e) === 'after'; });
     var h = vhead('Tableau de bord', 'Tous vos événements en un coup d\'œil. Cliquez sur un événement pour voir tous ses détails.', isOrg() ? btn('+ Nouvel événement', 'new-event', 'btn-gold btn-lg') : '');
     if (!evs.length) return h + '<div class="card new-ev-empty"><h2>Aucun événement pour le moment</h2><p class="muted">Créez votre premier événement : vous choisissez les équipes, puis vous ajoutez vos missions.</p><div class="mt">' + btn('+ Créer mon premier événement', 'new-event', 'btn-gold btn-lg') + '</div></div>';
-    var live = evs.filter(function (e) { return phase(e) === 'live'; }).length;
-    h += '<div class="kpis"><div class="kpi"><b>' + up.filter(function (e) { return phase(e) === 'before'; }).length + '</b><span>à venir</span></div>' +
-      '<div class="kpi' + (live ? ' gold' : '') + '"><b>' + live + '</b><span>en cours aujourd\'hui</span></div>' +
-      '<div class="kpi"><b>' + past.length + '</b><span>terminé' + (past.length > 1 ? 's' : '') + '</span></div><div class="kpi"><b>' + evs.length + '</b><span>au total</span></div></div>';
+    var nx = up[0];
+    h += '<p class="home-sum">' + (up.length ? plur(up.length, 'événement à venir ou en cours', 'événements à venir ou en cours') : 'Aucun événement à venir') + (past.length ? ', ' + plur(past.length, 'terminé', 'terminés') : '') + '.</p>';
+    if (nx) h += billet(nx, true);
+    up = up.slice(1);
     function rowsOf(list) {
       return '<div class="evlist">' + list.map(function (ev) {
         var p = evProg(ev), r = readiness(ev), ph = phase(ev), d = diffDays(today(), ev.start), dd = parseD(ev.start);
@@ -4050,7 +4182,7 @@ var qrcode = function() {
           (isOrg() ? '<button class="icon-btn ev-edit" data-act="edit-event" data-id="' + ev.id + '" aria-label="Modifier l\'événement" title="Modifier l\'événement (nom, dates, lieu…)">✎</button>' : '') + '<span class="evgo" aria-hidden="true">›</span></div>';
       }).join('') + '</div>';
     }
-    if (up.length) h += '<div class="card mt"><h2>À venir et en cours</h2>' + rowsOf(up) + '</div>';
+    if (up.length) h += '<div class="card mt"><h2>Ensuite</h2>' + rowsOf(up) + '</div>';
     if (past.length) h += '<div class="card mt"><h2>Terminés</h2>' + rowsOf(past.reverse()) + '</div>';
     return h;
   }
@@ -4066,17 +4198,13 @@ var qrcode = function() {
     var reg = regCount(ev);
     var openInc = ev.incidents.filter(function (i) { return i.status !== 'resolu'; }).length;
     var when = ph === 'before' ? '<span>Début <b>' + (d === 0 ? "aujourd'hui" : 'dans ' + d + ' jour' + (d > 1 ? 's' : '')) + '</b></span>' : ph === 'live' ? '<span><b>L\'événement a lieu maintenant</b></span>' : '<span>Événement terminé</span>';
-    var h = '<section class="hero"><div class="hero-l"><span class="eyebrow">' + esc(EV_TYPES[ev.type] || 'Événement') + '</span><h1>' + esc(ev.name) + '</h1>' +
-      '<p>' + fmtDate(ev.start, true) + (ev.end && ev.end !== ev.start ? ' → ' + fmtDate(ev.end, true) : '') + (ev.place ? ' · ' + esc(ev.place) : '') + '</p>' +
-      '<div class="hero-meta">' + when + (ev.okDeadline ? '<span>OK des chefs attendu le <b>' + fmtDate(ev.okDeadline) + '</b> (' + rel(ev.okDeadline) + ')</span>' : '') + '</div>' +
-      '<div class="hero-acts">' + btn('✎ Modifier l\'événement', 'edit-event', 'btn-gold btn-sm', ' data-id="' + ev.id + '"') + '</div></div>' + ring(p) + '</section>';
-
+    var h = billet(ev, false);
     if (r.n === 0) h += '<div class="banner wait">Ajoutez vos équipes et leurs chefs pour commencer.<span class="acts">' + btn('+ Ajouter une équipe', 'new-team', 'btn-primary btn-sm') + '</span></div>';
     else if (r.ready) h += '<div class="banner ok"><span class="big">✓</span>Feu vert : toutes les équipes ont donné leur OK' + (r.acc ? ' (' + r.acc + ' avec une réserve acceptée)' : '') + '. L\'événement peut avoir lieu sereinement.</div>';
     else if (r.readyRes) h += '<div class="banner warn"><span class="big">!</span>Toutes les équipes ont répondu, mais ' + plur(r.res, 'réserve attend', 'réserves attendent') + ' votre décision. Acceptez-les ou refusez-les pour donner le feu vert.</div>';
-    else h += '<div class="banner wait"><span class="big">⏳</span>Feu vert : ' + r.green + ' équipe' + (r.green > 1 ? 's' : '') + ' sur ' + r.n + (r.green > 1 ? ' ont' : ' a') + ' un OK validé' + (r.res ? ', ' + plur(r.res, 'réserve', 'réserves') + ' à valider' : '') + '. On attend encore ' + plur(r.wait, 'équipe', 'équipes') + '.<span class="acts">' + btn('Partager l\'état par WhatsApp', 'share-status', 'btn-sm') + '</span></div>';
+    else h += '<div class="banner wait">On attend encore le OK de ' + plur(r.wait, 'équipe', 'équipes') + (r.res ? ', et ' + plur(r.res, 'réserve est', 'réserves sont') + ' à valider' : '') + '.'+ '<span class="acts">' + btn('Partager l\'état par WhatsApp', 'share-status', 'btn-sm') + '</span></div>';
 
-    h += '<div class="kpis">' +
+    h += '<div class="kpis releve">' +
       '<div class="kpi"><b>' + doneM + '/' + ev.missions.length + '</b><span>missions terminées</span></div>' +
       '<div class="kpi' + (r.ready ? ' gold' : '') + '"><b>' + r.green + '/' + r.n + '</b><span>équipe' + (r.green > 1 ? 's ont' : ' a') + ' un OK validé</span></div>' +
       '<div class="kpi"><b>' + fmtMoney(spent) + '</b><span>dépensés' + (pl ? ' sur ' + fmtMoney(pl) + ' prévus' : '') + '</span></div>' +
@@ -4113,6 +4241,7 @@ var qrcode = function() {
   function vTeams(ev) {
     var h = vhead('Équipes de l\'événement', 'Les équipes qui servent pour « ' + esc(ev.name) + ' ». Ajoutez une équipe habituelle ou une nouvelle, ou retirez-en une (bouton « Modifier l\'équipe »).', btn('+ Ajouter une équipe', 'add-ev-team', 'btn-primary'));
     if (!ev.teams.length) return h + empty('Pas encore d\'équipe. Cliquez sur « + Ajouter une équipe » pour choisir parmi vos équipes habituelles.');
+    h += feuxBand(ev);
     h += '<div class="grid g3">' + ev.teams.map(function (t) {
       var tp = tProg(ev, t.id), ms = teamMissions(ev, t.id);
       var subs = sum(ms, function (m) { return m.subtasks.length; }), dn = sum(ms, function (m) { return m.subtasks.filter(function (s) { return s.done; }).length; });
@@ -4384,12 +4513,47 @@ var qrcode = function() {
   }
 
   /* ---------- Vue : programme ---------- */
+
+  /* v6.7 : programmes types (plages horaires prêtes, à ajuster). [début, fin, quoi, mot-clé de l'équipe responsable] */
+  var PROG_TPL = {
+    conference: [['08:00','09:00','Installation de la salle et accueil des équipes','logist'],['09:00','09:30','Accueil des participants','accueil'],['09:30','10:15','Louange et adoration','louange'],
+      ['10:15','10:30','Prière d\'ouverture et mot de bienvenue','coordin'],['10:30','11:30','Enseignement / prédication','coordin'],['11:30','12:00','Offrande et annonces','financ'],
+      ['12:00','13:30','Pause déjeuner','restaur'],['13:30','14:00','Louange','louange'],['14:00','15:00','Deuxième enseignement','coordin'],
+      ['15:00','15:30','Témoignages et questions','coordin'],['15:30','16:00','Prière finale et clôture','coordin'],['16:00','17:00','Rangement de la salle','propret']],
+    seminaire: [['08:30','09:00','Accueil et café','accueil'],['09:00','09:15','Ouverture','coordin'],['09:15','10:30','Session 1','coordin'],['10:30','10:45','Pause','restaur'],
+      ['10:45','12:00','Session 2','coordin'],['12:00','13:00','Déjeuner','restaur'],['13:00','14:30','Ateliers','coordin'],['14:30','14:45','Pause','restaur'],
+      ['14:45','16:00','Session 3','coordin'],['16:00','16:30','Questions et clôture','coordin']],
+    concert: [['14:00','16:00','Installation de la scène et du son','techni'],['16:00','17:30','Balances (essais du son)','techni'],['18:30','19:00','Ouverture des portes','accueil'],
+      ['19:00','19:45','Première partie','louange'],['19:45','20:05','Entracte','restaur'],['20:05','21:30','Concert','louange'],['21:30','21:45','Mot de fin','coordin'],['21:45','23:00','Rangement','logist']],
+    fete: [['14:00','15:00','Cérémonie','coordin'],['15:00','16:30','Photos et cocktail','restaur'],['18:00','18:30','Accueil des invités','accueil'],['18:30','18:45','Entrée des mariés','coordin'],
+      ['18:45','20:30','Repas','restaur'],['20:30','21:00','Discours et animations','communic'],['21:00','21:15','Gâteau','restaur'],['21:15','23:59','Soirée dansante','techni']],
+    sortie: [['07:30','08:00','Rendez-vous et appel','coordin'],['08:00','10:00','Trajet aller','logist'],['10:00','12:30','Activité du matin','coordin'],['12:30','13:30','Pique-nique / repas','restaur'],
+      ['13:30','16:00','Activité de l\'après-midi','coordin'],['16:00','16:30','Regroupement et appel','coordin'],['16:30','18:30','Trajet retour','logist']],
+    autre: [['09:00','09:30','Accueil','accueil'],['09:30','11:00','Première partie','coordin'],['11:00','11:15','Pause','restaur'],['11:15','12:30','Deuxième partie','coordin'],['12:30','13:00','Clôture','coordin']]
+  };
+  function tplTeam(ev, kw) { var t = ev.teams.filter(function (t) { return (t.name || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').indexOf(kw) >= 0; })[0]; return t ? t.id : ''; }
+  function fromMin(m) { m = Math.max(0, Math.min(23 * 60 + 59, m)); return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); }
+  function formProgTpl(ev) {
+    var days = daysRange(ev.start, ev.end);
+    openForm('Préparer un programme type', [
+      { type: 'note', k: '_n', html: '<p>Les plages horaires sont déjà remplies. Vous n\'avez plus qu\'à ajuster les heures et les titres avec ✎. Ce qui est déjà dans le programme est gardé.</p>' },
+      { k: 'tpl', label: 'Modèle', type: 'select', options: Object.keys(EV_TYPES).map(function (k) { return [k, EV_TYPES[k]]; }), def: PROG_TPL[ev.type] ? ev.type : 'conference' },
+      { k: 'day', label: 'Pour quel jour ?', type: 'select', options: [['*', 'Tous les jours (' + days.length + ')']].concat(days.map(function (d, i) { return [d, 'Jour ' + (i + 1) + ' · ' + fmtDate(d)]; })), def: '*' },
+      { k: 'from', label: 'La journée commence à', type: 'time', def: '', hint: 'Laissez vide pour garder les heures du modèle. Sinon, tout le modèle est décalé.' }
+    ], null, function (v) {
+      var rows = PROG_TPL[v.tpl] || PROG_TPL.autre, shift = v.from ? toMin(v.from) - toMin(rows[0][0]) : 0, n = 0;
+      (v.day === '*' ? days : [v.day]).forEach(function (d) {
+        rows.forEach(function (r) { ev.program.push({ id: uid('p'), done: false, day: d, start: fromMin(toMin(r[0]) + shift), end: fromMin(toMin(r[1]) + shift), title: r[2], teamId: tplTeam(ev, r[3]), notes: '' }); n++; });
+      });
+      setTimeout(function () { toast(plur(n, 'moment ajouté', 'moments ajoutés') + '. Touchez ✎ pour ajuster une heure.'); }, 50);
+    }, { saveLabel: 'Préparer le programme' });
+  }
   function vProgram(ev) {
-    var h = vhead('Programme', 'Le déroulé minute par minute. Chaque moment a une équipe responsable.', (isOrg() ? btn('+ Ajouter un moment', 'new-prog', 'btn-primary') : '') + btn('Imprimer', 'print', ''));
+    var h = vhead('Programme', 'Le déroulé minute par minute. Chaque moment a une équipe responsable.', (isOrg() ? btn('+ Ajouter un moment', 'new-prog', 'btn-primary') + btn('Programme type', 'prog-tpl', '') : '') + btn('Imprimer', 'print', ''));
     var days = daysRange(ev.start, ev.end);
     var extra = ev.program.filter(function (p) { return days.indexOf(p.day) < 0; }).map(function (p) { return p.day; });
     days = days.concat(extra.filter(function (d, i) { return extra.indexOf(d) === i; })).sort();
-    if (!ev.program.length) return h + empty('Le programme est vide. ' + (isOrg() ? 'Ajoutez le premier moment.' : 'L\'organisateur ne l\'a pas encore rempli.'));
+    if (!ev.program.length) return h + (isOrg() ? '<div class="card new-ev-empty"><h2>Le programme est vide</h2><p class="muted">Gagnez du temps : l\'application prépare les plages horaires habituelles d\'un(e) « ' + esc(EV_TYPES[ev.type] || 'événement') + ' », avec l\'équipe responsable. Vous ajustez ensuite les heures.</p><div class="mt">' + btn('Préparer le programme type', 'prog-tpl', 'btn-gold btn-lg') + '</div></div>' : empty('Le programme est vide. L\'organisateur ne l\'a pas encore rempli.'));
     var real = daysRange(ev.start, ev.end);
     days.forEach(function (d) {
       var items = progOfDay(ev, d), ix = real.indexOf(d);
@@ -4845,6 +5009,13 @@ var qrcode = function() {
     if (first) setTimeout(function () { first.focus(); }, 30);
   }
   var modalBack = null;
+  /* v6.7 : #modal est un <dialog>. « hidden » ouvre (showModal) ou ferme la fenêtre, pour garder tout le reste du code. */
+  (function () {
+    var d = document.getElementById('modal');
+    if (!d || typeof d.showModal !== 'function') return;
+    Object.defineProperty(d, 'hidden', { configurable: true, get: function () { return !d.open; }, set: function (v) { if (v) { if (d.open) d.close(); } else if (!d.open) d.showModal(); } });
+    d.addEventListener('cancel', function (e) { e.preventDefault(); closeModal(); }); // Échap
+  })();
   function closeModal() {
     $('#modal').hidden = true; formCtx = null;
     var b = modalBack; modalBack = null;
@@ -5099,7 +5270,12 @@ var qrcode = function() {
       { k: 'title', label: 'Quoi ?', req: true, ph: 'Ex. : Louange, enseignement, pause…' },
       { k: 'teamId', label: 'Équipe responsable', type: 'select', options: teamOptions(ev, true) },
       { k: 'notes', label: 'Remarque', type: 'textarea', rows: 2 }
-    ], p, function (v) {
+    ].concat(p ? [{ k: 'shift', label: 'Décaler aussi les moments qui suivent ce jour-là', type: 'checkbox', def: true }] : []), p ? Object.assign({ shift: true }, p) : p, function (v) {
+      var sh = v.shift; delete v.shift;
+      if (p && sh && v.day === p.day && v.end && p.end && toMin(v.end) != null && toMin(p.end) != null) {
+        var dm = toMin(v.end) - toMin(p.end), old = p.start;
+        if (dm) ev.program.forEach(function (x) { if (x !== p && x.day === p.day && x.start >= (p.end || old) ) { x.start = fromMin(toMin(x.start) + dm); if (x.end) x.end = fromMin(toMin(x.end) + dm); } });
+      }
       if (p) Object.assign(p, v); else ev.program.push(Object.assign({ id: uid('p'), done: false }, v));
     }, p ? { onDelete: function () { ev.program = ev.program.filter(function (x) { return x.id !== p.id; }); } } : null);
   }
@@ -5381,6 +5557,7 @@ var qrcode = function() {
       }).join('\n'));
     },
     'new-prog': function (el, ev) { formProg(ev, null); },
+    'prog-tpl': function (el, ev) { formProgTpl(ev); },
     'edit-prog': function (el, ev) { formProg(ev, ev.program.filter(function (p) { return p.id === el.getAttribute('data-id'); })[0]); },
     'print': function () { window.print(); },
     'wa-person': function (el) { wa('', el.getAttribute('data-phone')); },
@@ -7389,16 +7566,7 @@ var qrcode = function() {
     if (fn) fn(el, curEv());
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('#modal').hidden) closeModal();
-    // v6.5 : la touche Tab reste dans la fenêtre ouverte (elle ne part pas derrière).
-    if (e.key === 'Tab' && !$('#modal').hidden) {
-      var fs = [].filter.call($('#modal .modal-box').querySelectorAll('button,[href],input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])'), function (x) { return !x.disabled && x.offsetParent !== null; });
-      if (fs.length) {
-        var i = fs.indexOf(document.activeElement);
-        if (e.shiftKey && i <= 0) { e.preventDefault(); fs[fs.length - 1].focus(); }
-        else if (!e.shiftKey && (i === fs.length - 1 || i < 0)) { e.preventDefault(); fs[0].focus(); }
-      }
-    }
+    // v6.7 : Échap et la touche Tab dans la fenêtre sont gérés par le navigateur (<dialog>).
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-act][role=button]:not(button):not(a)')) { e.preventDefault(); e.target.click(); }
   });
   document.addEventListener('change', function (e) {
@@ -7535,7 +7703,7 @@ var qrcode = function() {
     rd.readAsText(file);
   });
   var toastT;
-  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 3200); }
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; if (t.showPopover) { try { if (t.matches(':popover-open')) t.hidePopover(); t.showPopover(); } catch (e) { /* rien */ } } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); setTimeout(function () { if (!t.classList.contains('on') && t.hidePopover) { try { t.hidePopover(); } catch (e) { /* rien */ } } }, 300); }, 3200); }
 
   // Le jour J, l'écran en direct se met à jour chaque minute.
   setInterval(function () { if (ui.view === 'live' && $('#modal').hidden && !document.activeElement.matches('input,textarea,select')) render(); }, 60000);
