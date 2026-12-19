@@ -334,7 +334,7 @@ table.tbl{width:100%;border-collapse:collapse;font-size:14px}
 .files{list-style:none;margin:0;padding:0}
 .files li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
 .files li:last-child{border-bottom:0}
-.files .fic{width:40px;height:40px;border-radius:10px;background:var(--gold-soft);color:var(--gold-ink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;text-transform:uppercase}
+.files .fic,.prog-pdf .fic{width:40px;height:40px;border-radius:10px;background:var(--gold-soft);color:var(--gold-ink);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;text-transform:uppercase}
 .files .fmain{flex:1;min-width:0}
 .files .fmain b{display:block;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .files .fmain small{color:var(--muted);font-size:12.5px}
@@ -847,6 +847,46 @@ h1,h2,h3{text-wrap:balance}
 .billet-edit{position:absolute;top:14px;right:14px;color:#fff;background:rgba(255,255,255,.1);border-radius:50%;width:44px;height:44px}
 .billet-edit:hover{background:rgba(255,255,255,.2)}
 .billet-home .billet-type{padding-right:48px}
+/* v6.8 : 🗑 pour supprimer une équipe, en bas à droite de sa carte */
+.team-card .tc-foot .tc-del{margin-left:auto;flex-shrink:0;color:var(--red)}
+/* v6.8 : programme — l'équipe sous le titre, le titre se coupe proprement (plus de texte superposé) */
+.prog .pt b{overflow-wrap:anywhere}
+.prog .pt-team{margin-top:5px;display:flex;flex-wrap:wrap;gap:6px}
+.prog .pt-team .chip{white-space:normal;max-width:100%}
+.prog li .icon-btn{flex-shrink:0;margin-left:auto}
+/* v6.8 : programme en PDF */
+.prog-pdf{margin-bottom:16px}
+.prog-pdf .pp-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.prog-pdf .pp-row:first-of-type{border-top:0}
+.prog-pdf .fmain{flex:1;min-width:160px}
+.prog-pdf .fmain b{display:block;overflow-wrap:anywhere}
+.prog-pdf .fmain small{color:var(--muted);font-size:12.5px}
+/* v6.8 : budget total du chef et sa répartition */
+.need-box{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0;background:var(--bg)}
+.need-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.need-top .lbl{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.need-top .big-num{font-size:24px}
+.need-sum{margin:8px 0 4px}
+.need-parts{list-style:none;margin:6px 0 0;padding:0}
+.need-parts li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.need-parts li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.need-parts li b{font-variant-numeric:tabular-nums}
+/* v6.8 : réunions — grand bouton « Participer à la réunion », envoi en une fois, « Nouvelle » */
+.join-btn{display:flex;align-items:center;gap:14px;margin:12px 0 4px;padding:14px 18px;border-radius:14px;background:var(--green);color:#fff;text-decoration:none;box-shadow:0 6px 18px rgba(20,120,70,.22);min-height:56px}
+.join-btn:hover{filter:brightness(1.06)}
+.join-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.join-btn .ic{font-size:26px;line-height:1}
+.join-btn b{display:block;font-size:17px}
+.join-btn small{display:block;font-size:12.5px;opacity:.9;overflow-wrap:anywhere}
+.join-btn .go{margin-left:auto;font-size:26px;line-height:1}
+.join-btn.sm{display:inline-flex;margin:0;padding:6px 12px;min-height:36px;font-size:13px;font-weight:700;box-shadow:none;border-radius:999px;gap:6px;white-space:nowrap}
+.chip.new{background:var(--gold-soft);color:var(--gold-ink);border-color:var(--gold)}
+.m-send{margin-top:12px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
+.m-send .m-actions{margin-top:8px}
+.m-send p{margin:8px 0 0}
+.nr-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex-shrink:0}
+/* v6.8 : à 320 px, une longue date de réunion passe à la ligne au lieu de dépasser */
+.meeting .m-meta .chip{white-space:normal;max-width:100%}
 </style>
 </head>
 <body>
@@ -3456,7 +3496,7 @@ var qrcode = function() {
   'use strict';
 
   var B = window.BRAND || {};
-  var APP_VERSION = '6.7';
+  var APP_VERSION = '6.8';
   var KEY = B.storageKey || 'emp_v2';
 
   /* ---------- Outils ---------- */
@@ -3759,6 +3799,8 @@ var qrcode = function() {
     if (t.ok && t.ok.reserve) { t.ok.items = t.ok.items || []; t.ok.status = t.ok.status || 'pending'; }
     if (t.alloc === undefined) t.alloc = null;
     if (t.fin === undefined) t.fin = null;
+    if (t.need === undefined) t.need = null; // v6.8 : budget total demandé par le chef
+    if (!Array.isArray(t.parts)) t.parts = []; // v6.8 : sa répartition, poste par poste
   }
 
   /* ---------- Équipes habituelles (catalogue, commun à tous les événements) ---------- */
@@ -3927,7 +3969,8 @@ var qrcode = function() {
     var mAlloc = sum(ms.filter(function (m) { return m.alloc != null; }), 'alloc');
     var alloc = t.alloc != null ? Number(t.alloc) : mAlloc;
     var spent = sum(teamExpenses(ev, t.id), 'amount');
-    return { req: sum(ms, 'req'), alloc: alloc, mAlloc: mAlloc, hasAlloc: t.alloc != null || ms.some(function (m) { return m.alloc != null; }), spent: spent, left: alloc - spent,
+    // v6.8 : si le chef a donné un budget total, c'est lui le « demandé » de l'équipe.
+    return { req: t.need != null ? Number(t.need) || 0 : sum(ms, 'req'), alloc: alloc, mAlloc: mAlloc, hasAlloc: t.alloc != null || ms.some(function (m) { return m.alloc != null; }), spent: spent, left: alloc - spent,
       waiting: ms.filter(function (m) { return m.req > 0 && m.alloc == null; }) };
   }
   function planned(ev) {
@@ -4115,11 +4158,12 @@ var qrcode = function() {
     $('#ev-sel').innerHTML = '<option value="">— Choisir un événement —</option>' + state.events.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + '</option>'; }).join('');
     $('#ev-sel').value = ev && ui.evOpen ? ev.id : '';
     var openInc = ev ? ev.incidents.filter(function (i) { return i.status !== 'resolu'; }).length : 0;
+    var newMt = ev && ui.view !== 'meetings' ? (ev.meetings || []).filter(function (mt) { return mtVisible(ev, mt) && mtIsNew(ev, mt); }).length : 0; // v6.8
     $('#nav').innerHTML = navItems().map(function (n) {
       if (n[0] === 'sep') return '<div class="nav-sep">' + esc(navLabel(n)) + '</div>';
       var active = ui.view === n[0] || (ui.view === 'team' && n[0] === (isOrg() ? 'teams' : 'myteam')) || (ui.view === 'catteam' && n[0] === 'catalog');
       return '<button class="nav-item' + (active ? ' is-active' : '') + '" data-act="go" data-v="' + n[0] + '">' + icon(n[0]) + '<span>' + esc(n[1]) + '</span>' +
-        (n[0] === 'live' && openInc ? '<span class="nav-badge">' + openInc + '</span>' : '') + '</button>';
+        (n[0] === 'live' && openInc ? '<span class="nav-badge">' + openInc + '</span>' : '') + (n[0] === 'meetings' && newMt ? '<span class="nav-badge" title="Nouvelle réunion">' + newMt + '</span>' : '') + '</button>';
     }).join('');
     $('#side-foot').innerHTML = footHtml();
     renderTabbar();
@@ -4154,6 +4198,7 @@ var qrcode = function() {
   }
   function go(v, teamId) {
     ui.view = v; if (teamId) ui.teamId = teamId;
+    if (v !== 'meetings') ui.mtSeenEv = null;
     if (v === 'home' && isOrg()) ui.evOpen = false; else if (EV_VIEWS.indexOf(v) >= 0) ui.evOpen = true;
     closeSide(); render(); window.scrollTo(0, 0);
   }
@@ -4239,7 +4284,7 @@ var qrcode = function() {
 
   /* ---------- Vue : équipes ---------- */
   function vTeams(ev) {
-    var h = vhead('Équipes de l\'événement', 'Les équipes qui servent pour « ' + esc(ev.name) + ' ». Ajoutez une équipe habituelle ou une nouvelle, ou retirez-en une (bouton « Modifier l\'équipe »).', btn('+ Ajouter une équipe', 'add-ev-team', 'btn-primary'));
+    var h = vhead('Équipes de l\'événement', 'Les équipes qui servent pour « ' + esc(ev.name) + ' ». Ajoutez une équipe habituelle ou une nouvelle. Pour supprimer une équipe, touchez 🗑.', btn('+ Ajouter une équipe', 'add-ev-team', 'btn-primary'));
     if (!ev.teams.length) return h + empty('Pas encore d\'équipe. Cliquez sur « + Ajouter une équipe » pour choisir parmi vos équipes habituelles.');
     h += feuxBand(ev);
     h += '<div class="grid g3">' + ev.teams.map(function (t) {
@@ -4248,7 +4293,8 @@ var qrcode = function() {
       return '<div class="card team-card" style="border-top-color:' + esc(t.color) + '" data-act="open-team" data-id="' + t.id + '"><div class="tc-top"><h3>' + esc(t.name) + '</h3>' + miniRing(tp, tStatus(t)) + okChip(t) + '</div>' +
         '<div class="tc-meta"><b>Chef :</b> ' + (t.lead ? esc(t.lead) : '<span class="chip warn">à désigner</span>') + (t.phone ? ' · ' + esc(t.phone) : '') + '</div>' +
         '<div class="tc-meta muted">' + (t.people.length ? '👥 ' + t.people.length + ' membre' + (t.people.length > 1 ? 's' : '') + ' : ' + esc(t.people.slice(0, 4).map(function (p) { return p.name; }).join(', ')) + (t.people.length > 4 ? '…' : '') : 'Pas encore de membres') + '</div>' + bar(tp) +
-        '<div class="tc-foot"><b style="color:var(--ink)">' + tp + ' %</b><span>' + plur(ms.length, 'mission', 'missions') + ' · ' + dn + '/' + subs + ' tâches faites' + (teamFiles(ev, t.id).length ? ' · 📎 ' + plur(teamFiles(ev, t.id).length, 'document', 'documents') : '') + '</span></div></div>';
+        '<div class="tc-foot"><b style="color:var(--ink)">' + tp + ' %</b><span>' + plur(ms.length, 'mission', 'missions') + ' · ' + dn + '/' + subs + ' tâches faites' + (teamFiles(ev, t.id).length ? ' · 📎 ' + plur(teamFiles(ev, t.id).length, 'document', 'documents') : '') + '</span>' +
+        '<button class="icon-btn tc-del" data-act="del-team" data-id="' + t.id + '" aria-label="Supprimer l\'équipe ' + esc(t.name) + '" title="Supprimer l\'équipe">🗑</button></div></div>';
     }).join('') + '</div>';
     return h;
   }
@@ -4281,6 +4327,7 @@ var qrcode = function() {
     var acts = isOrg() ? btn('+ Attribuer une mission', 'new-mission', 'btn-primary', ' data-team="' + tid + '"') + btn('Modifier l\'équipe', 'edit-team', '', ' data-id="' + tid + '"')
       : btn('Partager où on en est', 'share-team', '', ' data-id="' + tid + '"');
     if (ON.on && isOrg()) acts += btn('🔗 Inviter', 'cl-invite', '', ' data-cat="' + (t.catId || '') + '" data-role="lead" data-lead="' + esc(t.lead || '') + '"');
+    if (isOrg()) acts += btn('🗑 Supprimer l\'équipe', 'del-team', 'btn-danger', ' data-id="' + tid + '"');
     var h = vhead(isOrg() ? t.name : 'Mon équipe : ' + t.name,
       (t.lead ? 'Chef : <b>' + esc(t.lead) + '</b>' : 'Chef à désigner') + ' · ' + (t.people.length + 1) + ' personne' + (t.people.length ? 's' : '') + ' avec le chef' + ' · ' + esc(ev.name) + (isMember() ? ' · <b>vous êtes membre</b> : vous cochez vos tâches' : ''), acts, isOrg() ? ['teams', 'Toutes les équipes'] : null);
 
@@ -4341,6 +4388,7 @@ var qrcode = function() {
     var h = '<div class="card mt fin-card' + (t.fin ? ' is-fin' : '') + '"><h2>Budget & dépenses de l\'équipe' + (edit ? '<span class="acts">' + btn('+ Ajouter une dépense', 'new-exp', 'btn-primary btn-sm', ' data-team="' + t.id + '"') + '</span>' : '') + '</h2>';
     h += '<div class="kpis mini"><div class="kpi"><b>' + fmtMoney(f.req) + '</b><span>demandé</span></div><div class="kpi' + (f.hasAlloc ? ' gold' : '') + '"><b>' + (f.hasAlloc ? fmtMoney(f.alloc) : '—') + '</b><span>accordé par l\'organisateur</span></div>' +
       '<div class="kpi"><b>' + fmtMoney(f.spent) + '</b><span>dépensé</span></div><div class="kpi"><b style="color:' + (f.left >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (f.hasAlloc ? fmtMoney(f.left) : '—') + '</b><span>reste</span></div></div>';
+    h += needBlock(ev, t);
     h += '<h3 class="sub-h">Budget par mission</h3>' + moneyTable(ev, t) + (t.alloc != null ? '<p class="small">Enveloppe accordée à toute l\'équipe : <b>' + fmtMoney(t.alloc) + '</b>' + (isOrg() ? ' ' + btn('✎', 'set-alloc', 'btn-sm', ' data-id="' + t.id + '" title="Modifier l\'enveloppe"') : '') + '</p>' : '');
     h += '<h3 class="sub-h">Achats</h3>' + (xs.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Quoi</th><th>Payé par</th><th class="num">Montant</th><th class="c">Ticket</th></tr></thead><tbody>' + xs.map(function (x) {
       return '<tr><td>' + (edit ? '<a href="#" data-act="edit-exp" data-id="' + x.id + '"><b>' + esc(x.what) + '</b></a>' : '<b>' + esc(x.what) + '</b>') + '<br><small class="muted">' + fmtDate(x.date) + '</small></td><td>' + esc(x.who) + (x.reimbursed ? '<br><small class="muted">remboursé</small>' : '') + '</td><td class="num">' + fmtMoney(x.amount) + '</td>' +
@@ -4349,6 +4397,34 @@ var qrcode = function() {
     if (t.fin) h += '<div class="banner ok mt"><span class="big">✓</span>Comptes complets, envoyés le ' + fmtStamp(t.fin.at) + (t.fin.by ? ' par ' + esc(t.fin.by) : '') + '.' + (edit ? '<span class="acts">' + btn('Rouvrir les comptes', 'fin-reopen', 'btn-sm', ' data-id="' + t.id + '"') + '</span>' : '') + '</div>';
     else if (edit) h += '<div class="m-actions mt">' + btn('✓ Mes comptes sont complets', 'fin-done', 'btn-ok', ' data-id="' + t.id + '"') + '<span class="muted small">Quand tous les achats et tickets sont notés. L\'organisateur verra l\'équipe en vert dans « Budget & finances ».</span></div>';
     return h + '</div>';
+  }
+
+  /* v6.8 : le chef donne le budget total dont son équipe a besoin, puis le répartit comme il veut (poste par poste). */
+  function needBlock(ev, t) {
+    var edit = canEditTeam(t.id), parts = t.parts || [], need = t.need != null ? Number(t.need) || 0 : null, done = sum(parts, 'amount'), left = need != null ? need - done : 0;
+    var h = '<div class="need-box"><div class="need-top"><div><span class="lbl">Budget total demandé par l\'équipe</span><b class="big-num">' + (need != null ? fmtMoney(need) : '—') + '</b></div>' +
+      (edit ? btn(need != null ? '✎ Modifier le total' : '€ Donner le budget total', 'set-need', 'btn-sm' + (need != null ? '' : ' btn-gold'), ' data-id="' + t.id + '"') : '') + '</div>';
+    if (need == null) return h + '<p class="muted small">' + (edit ? 'Indiquez d\'abord le montant total dont votre équipe a besoin, puis répartissez-le comme vous voulez (nourriture, décoration, transport…).' : 'Le chef n\'a pas encore donné de budget total.') + '</p></div>';
+    h += bar(need ? Math.min(100, Math.round(done / need * 100)) : 0) + '<p class="small need-sum">Réparti : <b>' + fmtMoney(done) + '</b> · ' +
+      (left > 0 ? '<span style="color:var(--amber)">reste à répartir : <b>' + fmtMoney(left) + '</b></span>' : left < 0 ? '<span style="color:var(--red)">dépasse le total de <b>' + fmtMoney(-left) + '</b></span>' : '<span style="color:var(--green)">✓ tout est réparti</span>') + '</p>';
+    if (parts.length) h += '<ul class="need-parts">' + parts.map(function (x) {
+      return '<li><span>' + esc(x.label) + '</span><b>' + fmtMoney(x.amount) + '</b>' + (edit ? '<button class="icon-btn" data-act="edit-part" data-team="' + t.id + '" data-id="' + x.id + '" aria-label="Modifier ' + esc(x.label) + '" title="Modifier">✎</button>' : '') + '</li>';
+    }).join('') + '</ul>';
+    if (edit) h += '<div class="m-actions">' + btn('+ Ajouter une ligne de répartition', 'add-part', 'btn-sm' + (left > 0 ? ' btn-primary' : ''), ' data-team="' + t.id + '"') + '</div>';
+    return h + '</div>';
+  }
+  function formPart(ev, t, x) {
+    var parts = t.parts || (t.parts = []), other = sum(parts.filter(function (y) { return y !== x; }), 'amount'), left = (Number(t.need) || 0) - other;
+    openForm(x ? 'Modifier la ligne' : 'Répartir le budget', [
+      { type: 'note', k: '_n', html: 'Budget total : <b>' + fmtMoney(Number(t.need) || 0) + '</b> · encore à répartir : <b>' + fmtMoney(Math.max(0, left)) + '</b>.' },
+      { k: 'label', label: 'Pour quoi ?', req: true, ph: 'Ex. : Nourriture, décoration, transport…', list: teamMissions(ev, t.id).map(function (m) { return m.title; }) },
+      { k: 'amount', label: 'Montant (€)', type: 'number', req: true, def: x ? undefined : (left > 0 ? left : '') }
+    ], x, function (v) {
+      v.amount = Math.max(0, Number(v.amount) || 0);
+      if (x) Object.assign(x, v); else parts.push(Object.assign({ id: uid('bp') }, v));
+      resetFin(ev, t.id, 'la répartition du budget a changé');
+      log(ev, 'a réparti ' + fmtMoney(v.amount) + ' pour « ' + v.label + ' » (' + t.name + ').');
+    }, x ? { onDelete: function () { t.parts = parts.filter(function (y) { return y !== x; }); } } : { saveLabel: 'Ajouter' });
   }
 
   /* Tableau des montants par mission, avec un bouton ✎ sur chaque montant modifiable. */
@@ -4550,10 +4626,11 @@ var qrcode = function() {
   }
   function vProgram(ev) {
     var h = vhead('Programme', 'Le déroulé minute par minute. Chaque moment a une équipe responsable.', (isOrg() ? btn('+ Ajouter un moment', 'new-prog', 'btn-primary') + btn('Programme type', 'prog-tpl', '') : '') + btn('Imprimer', 'print', ''));
+    h += progPdfCard(ev);
     var days = daysRange(ev.start, ev.end);
     var extra = ev.program.filter(function (p) { return days.indexOf(p.day) < 0; }).map(function (p) { return p.day; });
     days = days.concat(extra.filter(function (d, i) { return extra.indexOf(d) === i; })).sort();
-    if (!ev.program.length) return h + (isOrg() ? '<div class="card new-ev-empty"><h2>Le programme est vide</h2><p class="muted">Gagnez du temps : l\'application prépare les plages horaires habituelles d\'un(e) « ' + esc(EV_TYPES[ev.type] || 'événement') + ' », avec l\'équipe responsable. Vous ajustez ensuite les heures.</p><div class="mt">' + btn('Préparer le programme type', 'prog-tpl', 'btn-gold btn-lg') + '</div></div>' : empty('Le programme est vide. L\'organisateur ne l\'a pas encore rempli.'));
+    if (!ev.program.length) return h + (progPdfs(ev).length ? '' : isOrg() ? '<div class="card new-ev-empty"><h2>Le programme est vide</h2><p class="muted">Gagnez du temps : l\'application prépare les plages horaires habituelles d\'un(e) « ' + esc(EV_TYPES[ev.type] || 'événement') + ' », avec l\'équipe responsable. Vous ajustez ensuite les heures.</p><div class="mt">' + btn('Préparer le programme type', 'prog-tpl', 'btn-gold btn-lg') + '</div><p class="muted small mt">Ou bien, si votre programme est déjà prêt en PDF, déposez-le juste au-dessus.</p></div>' : empty('Le programme est vide. L\'organisateur ne l\'a pas encore rempli.'));
     var real = daysRange(ev.start, ev.end);
     days.forEach(function (d) {
       var items = progOfDay(ev, d), ix = real.indexOf(d);
@@ -4564,12 +4641,28 @@ var qrcode = function() {
     });
     return h;
   }
+  /* v6.8 : deux façons d'avoir un programme : le faire ici, moment par moment, ou déposer un programme déjà prêt en PDF.
+     Le PDF est rangé avec les documents de l'événement (équipe « _prog ») : tous les participants à l'événement peuvent l'ouvrir. */
+  var PROG_FILE = '_prog';
+  function progPdfs(ev) { return (ev.files || []).filter(function (f) { return f.teamId === PROG_FILE; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; }); }
+  function progPdfCard(ev) {
+    var fs = progPdfs(ev), org = isOrg();
+    if (!fs.length && !org) return '';
+    var h = '<div class="card prog-pdf"><h2>📄 Programme en PDF' + (org ? '<span class="acts"><label class="btn btn-sm' + (fs.length ? '' : ' btn-gold') + ' upload">⬆ ' + (fs.length ? 'Remplacer le PDF' : 'Déposer un programme PDF') + '<input type="file" accept="application/pdf,.pdf" data-chg="prog-pdf"></label></span>' : '') + '</h2>';
+    if (!fs.length) return h + '<p class="muted small">Vous avez déjà un programme fait ailleurs (Word, Canva…) ? Enregistrez-le en PDF et déposez-le ici : tout le monde pourra l\'ouvrir dans l\'application. Vous pouvez aussi faire le programme ci-dessous, moment par moment, ou les deux.</p></div>';
+    return h + fs.map(function (f) {
+      return '<div class="pp-row"><span class="fic">PDF</span><div class="fmain"><b title="' + esc(f.name) + '">' + esc(f.name) + '</b><small>' + fmtSize(f.size) + ' · déposé par ' + esc(f.by || '—') + ' · ' + fmtStamp(f.at) + '</small></div>' +
+        btn('Ouvrir le programme', 'file-open', 'btn-primary btn-sm', ' data-id="' + f.id + '"') + btn('⬇ Télécharger', 'file-dl', 'btn-sm', ' data-id="' + f.id + '"') +
+        (org ? '<button class="icon-btn" data-act="file-del" data-id="' + f.id + '" aria-label="Supprimer le PDF" title="Supprimer">🗑</button>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
   function progOfDay(ev, d) { return ev.program.filter(function (p) { return p.day === d; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; }); }
   function duration(p) { var a = toMin(p.start), b = toMin(p.end); if (a == null || b == null || b <= a) return ''; var m = b - a; return (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60 ? m % 60 + ' min' : '').trim(); }
   function progRow(ev, p, live, cls) {
     return '<li class="' + (cls || '') + (p.done ? ' done' : '') + '">' + (live ? '<label class="tap-chk"><input type="checkbox" data-chg="prog-done" data-id="' + p.id + '"' + (p.done ? ' checked' : '') + ' aria-label="Fait"></label>' : '') +
-      '<div class="tm">' + esc(p.start) + (p.end ? ' – ' + esc(p.end) : '') + '<small>' + duration(p) + '</small></div><div class="pt"><b>' + esc(p.title) + '</b>' + (p.notes ? '<small>' + esc(p.notes) + '</small>' : '') + '</div>' +
-      (p.teamId ? teamChip(ev, p.teamId) : '') + (isOrg() ? '<button class="icon-btn" data-act="edit-prog" data-id="' + p.id + '" aria-label="Modifier" title="Modifier">✎</button>' : '') + '</li>';
+      '<div class="tm">' + esc(p.start) + (p.end ? ' – ' + esc(p.end) : '') + '<small>' + duration(p) + '</small></div><div class="pt"><b>' + esc(p.title) + '</b>' + (p.notes ? '<small>' + esc(p.notes) + '</small>' : '') +
+      // v6.8 : l'équipe passe sous le titre (avant, elle se posait sur le texte quand la colonne était étroite).
+      (p.teamId && teamOf(ev, p.teamId) ? '<div class="pt-team">' + teamChip(ev, p.teamId) + '</div>' : '') + '</div>' + (isOrg() ? '<button class="icon-btn" data-act="edit-prog" data-id="' + p.id + '" aria-label="Modifier" title="Modifier">✎</button>' : '') + '</li>';
   }
 
   /* ---------- Réunions ----------
@@ -4599,6 +4692,42 @@ var qrcode = function() {
     return { all: ps.length, yes: y, no: n, wait: ps.length - y - n };
   }
 
+  /* v6.8 : bouton bien visible pour rejoindre la visio (Zoom, Teams…). */
+  function joinBtn(mt, small) {
+    var u = safeUrl(mt.link); if (!u) return '';
+    return small ? '<a class="join-btn sm" href="' + esc(u) + '" data-act="join" data-l="' + esc(u) + '">🎥 Participer</a>'
+      : '<a class="join-btn" href="' + esc(u) + '" data-act="join" data-l="' + esc(u) + '"><span class="ic">🎥</span><span><b>Participer à la réunion</b><small>Cliquez ici pour rejoindre la visio · ' + esc(u.replace(/^https:\/\//, '').split('/')[0]) + '</small></span><span class="go" aria-hidden="true">›</span></a>';
+  }
+  /* v6.8 : « 🆕 Nouvelle » sur une réunion créée depuis votre dernière visite de la page Réunions. */
+  function mtSeenKey(ev) { return KEY + '_mtSeen_' + ev.id; }
+  function mtIsNew(ev, mt) { var seen = ui.view === 'meetings' && ui.mtSeenEv === ev.id ? ui.mtSeen : lsGet(mtSeenKey(ev)); return !!(mt.createdAt && mtUpcoming(mt) && (!seen || mt.createdAt > seen) && mt.by !== actor(ev)); }
+  /* Le message de la réunion (WhatsApp, e-mail, copier). */
+  function mtText(ev, mt, mail) {
+    var b = mail ? '' : '*', u = safeUrl(mt.link);
+    return '📅 Réunion : ' + b + mt.title + b + '\n« ' + ev.name + ' »\n\n🕖 ' + mtWhen(mt) + (mt.place ? '\n📍 ' + mt.place : '') +
+      (u ? '\n\n👉 Participer à la réunion (cliquez ici) :\n' + u + '\n' : '') +
+      '\n👥 ' + mtWho(ev, mt) + (mt.agenda ? '\n\nOrdre du jour :\n' + mt.agenda.split('\n').filter(function (l) { return l.trim(); }).map(function (l, i) { return (i + 1) + '. ' + l.replace(/^[-•\d.)\s]+/, ''); }).join('\n') : '') +
+      '\n\nMerci de répondre dans Event Manager Pro (Réunions) : ✅ je viens / ❌ je ne viens pas\n' + location.origin + location.pathname;
+  }
+  /* v6.8 : un seul e-mail pour plusieurs personnes (en copie cachée, personne ne voit l'adresse des autres). */
+  function okMail(e) { return /^[^@\s,;<>"]+@[^@\s,;<>"]+\.[^@\s,;<>"]+$/.test(String(e || '').trim()); }
+  function mailTo(list, subject, body) {
+    var me = Cloud.user() && Cloud.user().email, to = [];
+    (list || []).forEach(function (e) { e = String(e || '').trim().toLowerCase(); if (okMail(e) && to.indexOf(e) < 0 && e !== String(me || '').toLowerCase()) to.push(e); });
+    var q = 'subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    var url = to.length === 1 ? 'mailto:' + to[0] + '?' + q : 'mailto:' + (to.length && me ? me : '') + '?' + (to.length ? 'bcc=' + to.join(',') + '&' : '') + q;
+    location.href = url;
+    return to.length;
+  }
+  /* Adresses e-mail des personnes invitées à une réunion (comptes en ligne ; l'organisateur seulement). */
+  function mtEmails(ev, mt, mem, mt2) {
+    var cats = {}, leadsOnly = mt.scope === 'leads', out = [];
+    mtTeams(ev, mt).forEach(function (t) { if (t.catId) cats[t.catId] = 1; });
+    var mail = function (u) { var m = mem.filter(function (x) { return x.user_id === u; })[0]; return m && m.status !== 'draft' && m.answer !== 'no' ? m.email : ''; };
+    (mt2 || []).forEach(function (x) { if (cats[x.cat_id] && x.status !== 'draft' && x.answer !== 'no' && (!leadsOnly || x.role === 'lead')) out.push(mail(x.user_id)); });
+    if (mt.scope !== 'teams' || !mt.byTeam) mem.forEach(function (m) { if (m.role === 'org') out.push(m.email); });
+    return out.filter(okMail);
+  }
   /* Bandeau des prochaines réunions : tableau de bord (tid = null) ou page d'une équipe invitée. */
   function meetingsStrip(ev, tid) {
     var list = (ev.meetings || []).filter(function (mt) { return mtUpcoming(mt) && (!tid || mtInvited(ev, mt, tid) || mt.byTeam === tid); })
@@ -4611,12 +4740,15 @@ var qrcode = function() {
       var c = mtCount(ev, mt), d = parseD(mt.date);
       return '<div class="evrow" data-act="open-meeting" data-id="' + mt.id + '" tabindex="0" role="button"><div class="evdate"><b>' + d.getDate() + '</b><span>' + d.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '') + '</span></div>' +
         '<div class="evmain"><b>' + esc(mt.title) + '</b><small>' + (mt.time ? mt.time.replace(':', 'h') + ' · ' : '') + esc(mt.link ? 'en visio' : mt.place || 'lieu à préciser') + ' · ' + esc(mtWho(ev, mt)) + '</small></div>' +
+        (mtIsNew(ev, mt) ? '<span class="chip new">🆕 Nouvelle</span>' : '') + (safeUrl(mt.link) ? joinBtn(mt, true) : '') +
         '<span class="chip ok">' + c.yes + ' viennent</span>' + (c.wait ? '<span class="chip">' + c.wait + ' sans réponse</span>' : '') + '<span class="evgo" aria-hidden="true">›</span></div>';
     }).join('') + '</div>';
   }
 
   function vMeetings(ev) {
     var can = isOrg() || isLead();
+    if (ui.mtSeenEv !== ev.id) { ui.mtSeen = lsGet(mtSeenKey(ev)) || ''; ui.mtSeenEv = ev.id; }
+    lsSet(mtSeenKey(ev), new Date().toISOString());
     var h = vhead('Réunions', isOrg() ? 'Préparez les réunions de l\'événement : avec toutes les équipes, certaines équipes, ou seulement les chefs. Chacun répond « je viens » ou « je ne viens pas ».' : 'Les réunions où votre équipe est invitée. Répondez « je viens » ou « je ne viens pas ».' + (isLead() ? ' Vous pouvez aussi organiser une réunion de votre équipe ou avec une autre équipe.' : ''),
       can ? btn('+ Nouvelle réunion', 'new-meeting', 'btn-primary') : '');
     var all = (ev.meetings || []).filter(function (mt) { return mtVisible(ev, mt); });
@@ -4633,9 +4765,10 @@ var qrcode = function() {
     var me = isOrg() ? 'org' : isLead() && myTeam() ? 'L:' + myTeam() : null;
     var h = '<article class="mission meeting' + (isUp ? '' : ' is-past') + '" id="mt-' + mt.id + '"><div class="m-head"><div><h3>' + esc(mt.title) + '</h3><div class="m-meta">' +
       '<span class="chip gold">' + esc(mtWhen(mt)) + '</span>' + (mt.place ? '<span class="chip">📍 ' + esc(mt.place) + '</span>' : '') +
-      (safeUrl(mt.link) ? '<a class="chip" href="' + esc(safeUrl(mt.link)) + '" target="_blank" rel="noopener">🎥 Rejoindre en visio</a>' : '') +
-      '<span class="chip">👥 ' + esc(mtWho(ev, mt)) + '</span>' + (mt.minutes ? '<span class="chip ok">Compte rendu</span>' : '') + '</div></div>' +
+      '<span class="chip">👥 ' + esc(mtWho(ev, mt)) + '</span>' + (mt.minutes ? '<span class="chip ok">Compte rendu</span>' : '') + (mtIsNew(ev, mt) ? '<span class="chip new">🆕 Nouvelle</span>' : '') + '</div></div>' +
       (edit ? '<div class="m-tools"><button class="btn btn-sm" data-act="edit-meeting" data-id="' + mt.id + '">✎ Modifier</button></div>' : '') + '</div>';
+    // v6.8 : le lien de la visio se voit tout de suite : un grand bouton « Participer à la réunion ».
+    if (safeUrl(mt.link) && isUp) h += joinBtn(mt, false);
     if (mt.agenda) h += '<div class="m-desc"><b>Ordre du jour</b><ol class="agenda">' + mt.agenda.split('\n').filter(function (l) { return l.trim(); }).map(function (l) { return '<li>' + esc(l.replace(/^[-•\d.)\s]+/, '')) + '</li>'; }).join('') + '</ol></div>';
     if (me && isUp && ps.some(function (p) { return p.k === me; })) {
       var r = mt.rsvp[me];
@@ -4655,7 +4788,11 @@ var qrcode = function() {
       h += '<div class="qa"><div class="q"><b>Décisions</b>' + esc(mt.minutes.decisions || '—').replace(/\n/g, '<br>') + '</div>' + (mt.minutes.notes ? '<div class="a"><b>Notes</b>' + esc(mt.minutes.notes).replace(/\n/g, '<br>') + '</div>' : '') + '</div>';
     }
     if (mt.tasks && mt.tasks.length) h += '<p class="small mt"><b>Tâches ajoutées aux missions :</b> ' + mt.tasks.map(function (x) { return esc(x.title) + ' <span class="muted">(' + esc((teamOf(ev, x.teamId) || {}).name || '—') + ')</span>'; }).join(' · ') + '</p>';
-    h += '<div class="m-actions">' + btn('Envoyer par WhatsApp', 'wa-meeting', 'btn-sm', ' data-id="' + mt.id + '"');
+    // v6.8 : prévenir les invités en une fois : un seul e-mail à tous, ou un seul message dans le groupe WhatsApp.
+    h += '<div class="m-send"><b>Prévenir les invités</b><div class="m-actions">' + btn('✉ Envoyer à tous par e-mail', 'mail-meeting', 'btn-sm btn-gold', ' data-id="' + mt.id + '"') +
+      btn('WhatsApp', 'wa-meeting', 'btn-sm', ' data-id="' + mt.id + '"') + btn('Copier le message', 'cl-copy', 'btn-sm', ' data-l="' + esc(mtText(ev, mt)) + '"') + '</div>' +
+      '<p class="muted small">E-mail : un seul envoi à toutes les personnes invitées qui ont un compte (en copie cachée). WhatsApp : choisissez le <b>groupe</b> de l\'événement (ou une liste de diffusion) pour l\'envoyer en une seule fois.</p></div>';
+    h += '<div class="m-actions">';
     if (edit || isLead() && mtInvited(ev, mt, myTeam())) h += btn(mt.minutes ? '✎ Compte rendu' : '📝 Écrire le compte rendu', 'mt-minutes', 'btn-sm' + (!isUp && !mt.minutes ? ' btn-gold' : ''), ' data-id="' + mt.id + '"');
     if (isOrg() || isLead()) h += btn('+ Ajouter une tâche aux missions', 'mt-task', 'btn-sm', ' data-id="' + mt.id + '"');
     if (mt.minutes) h += btn('Partager le compte rendu', 'wa-minutes', 'btn-sm', ' data-id="' + mt.id + '"');
@@ -4669,7 +4806,7 @@ var qrcode = function() {
       { k: 'title', label: 'Titre', req: true, ph: 'Ex. : Point des chefs d\'équipe' },
       { k: 'date', label: 'Date', type: 'date', req: true, half: true, def: addDays(today(), 7) }, { k: 'time', label: 'Heure', type: 'time', half: true, def: '19:30' },
       { k: 'end', label: 'Fin (facultatif)', type: 'time', half: true }, { k: 'place', label: 'Lieu', half: true, ph: 'Salle, adresse…' },
-      { k: 'link', label: 'Lien visio (facultatif)', type: 'url', ph: 'Lien Zoom, Teams ou groupe WhatsApp' },
+      { k: 'link', label: 'Lien de la visio (facultatif)', type: 'url', ph: 'Lien Zoom, Teams ou Google Meet', hint: 'Il s\'affichera en grand bouton vert « Participer à la réunion ».' },
       { k: 'agenda', label: 'Ordre du jour (un point par ligne)', type: 'textarea', rows: 4, ph: 'Tour des équipes\nBudget\nQuestions' }
     ];
     if (lead) fields.push({ type: 'note', k: '_s', html: 'Votre équipe est invitée. Cochez les autres équipes à inviter si besoin.' });
@@ -4684,7 +4821,7 @@ var qrcode = function() {
       ev.meetings.push(n); ui.open['mt-' + n.id] = false;
       log(ev, 'a prévu la réunion « ' + n.title + ' » le ' + fmtDate(n.date) + '.');
       ui.view = 'meetings';
-      toast('Réunion créée. Envoyez-la maintenant par WhatsApp aux invités.');
+      toast('Réunion créée. Prévenez les invités en une fois : « ✉ Envoyer à tous par e-mail » ou WhatsApp dans le groupe.');
     }, mt ? { onDelete: function () {
       if (!confirm('Supprimer la réunion « ' + mt.title + ' » ?')) return false;
       ev.meetings = ev.meetings.filter(function (x) { return x.id !== mt.id; });
@@ -4747,6 +4884,7 @@ var qrcode = function() {
   function finDetail(ev, t) {
     var f = teamFin(ev, t), ms = teamMissions(ev, t.id), xs = teamExpenses(ev, t.id);
     var h = '<div class="fin-det">';
+    if (t.need != null) h += '<div><h4>Budget total demandé : ' + fmtMoney(t.need) + '</h4>' + ((t.parts || []).length ? '<ul>' + t.parts.map(function (x) { return '<li>' + esc(x.label) + ' · <b>' + fmtMoney(x.amount) + '</b></li>'; }).join('') + '</ul>' : '<p class="muted small">Pas encore réparti.</p>') + '</div>';
     h += '<div><h4>Missions</h4>' + moneyTable(ev, t) + (t.alloc != null ? '<p class="small">Enveloppe de l\'équipe : <b>' + fmtMoney(t.alloc) + '</b></p>' : '') + '</div>';
     h += '<div><h4>Achats (' + xs.length + ')</h4>' + (xs.length ? '<ul>' + xs.map(function (x) {
       return '<li>' + fmtDate(x.date) + ' · <b>' + esc(x.what) + '</b> · ' + fmtMoney(x.amount) + ' · payé par ' + esc(x.who) + (x.reimbursed ? ' (remboursé)' : '') + (x.receiptId ? ' <a href="#" data-act="receipt" data-id="' + x.id + '">📷 ticket</a>' : '') + '</li>';
@@ -4811,7 +4949,7 @@ var qrcode = function() {
       return '<button class="' + (on ? 'on' : '') + '" data-act="checkin" data-k="' + k + '"' + (canEditTeam(x.id) ? '' : ' disabled') + '><span class="dot" style="background:' + esc(x.color) + '"></span>' + esc(x.name) + (on ? ' ✓ ' + esc(on) : '') + '</button>';
     }).join('') + '</div></div>';
 
-    h += '<div class="grid g2 mt"><div class="card"><h2>Déroulé du jour</h2>' + (items.length ? '<ul class="prog">' + items.map(function (p) {
+    h += '<div class="grid g2 mt"><div class="card"><h2>Déroulé du jour' + (progPdfs(ev).length ? '<span class="acts">' + btn('📄 Programme PDF', 'file-open', 'btn-sm', ' data-id="' + progPdfs(ev)[0].id + '"') + '</span>' : '') + '</h2>' + (items.length ? '<ul class="prog">' + items.map(function (p) {
       var a = toMin(p.start), b = p.end ? toMin(p.end) : a + 30;
       return progRow(ev, p, true, p === cur ? 'now' : b <= tm ? 'past' : '');
     }).join('') + '</ul>' : empty('Rien au programme ce jour-là.')) + '</div>';
@@ -4886,7 +5024,8 @@ var qrcode = function() {
     ['notify', '💬 Prévenir l\'équipe (WhatsApp)', [
       '<b>« Prévenir l\'équipe »</b> prépare un message WhatsApp pour chaque personne, avec ses rôles actuels, et un message pour le groupe.',
       'Si un nouveau rôle est encore en brouillon, le bouton de la personne attend : publiez d\'abord les rôles.',
-      'Les vraies notifications sur le téléphone viendront plus tard. Pour l\'instant, on prévient par WhatsApp.'
+      'On peut aussi prévenir <b>par e-mail</b> (✉) : l\'adresse est celle que chacun a donnée en s\'inscrivant. « Envoyer à tous par e-mail » envoie un seul e-mail à tout le monde, en copie cachée.',
+      'L\'application n\'envoie pas encore de notifications toute seule sur le téléphone : on prévient par e-mail ou WhatsApp. Une réunion ajoutée depuis votre dernière visite porte « 🆕 Nouvelle ».'
     ]],
     ['missions', '✅ Missions et tâches', [
       'L\'organisateur attribue une <b>mission</b> à une équipe (titre, date limite, priorité, budget demandé). Le chef la découpe en <b>tâches</b>.',
@@ -4911,17 +5050,20 @@ var qrcode = function() {
     ['budget', '💶 Budget et finances', [
       'Chaque équipe <b>demande un montant</b> pour ses missions, avec une date. L\'organisateur <b>accorde</b> le montant.',
       'Le chef note ses <b>achats</b> avec la photo du ticket. L\'organisateur coche les remboursements.',
+      'Le chef peut aussi donner le <b>budget total</b> dont son équipe a besoin, puis le <b>répartir</b> comme il veut, ligne par ligne (nourriture, décoration…). L\'application montre ce qui reste à répartir.',
       'Les <b>dons</b> et promesses sont suivis, avec un objectif et un lien de cagnotte PayPal.',
       'Les membres ne voient pas les montants. Une équipe passe au vert quand son chef a terminé ses comptes.'
     ]],
     ['meetings', '🗓️ Réunions', [
       'L\'organisateur (ou un chef pour son équipe) prévoit une réunion : date, heure, lieu ou lien, ordre du jour, invités.',
+      'Avec un lien de visio, un grand bouton vert <b>« Participer à la réunion »</b> apparaît sur la réunion et sur le tableau de bord.',
       'Le lien de visio doit être une adresse web qui commence par <b>https://</b> (si vous écrivez seulement « zoom.us/… », l\'application l\'ajoute).',
-      'On l\'envoie par WhatsApp. Chacun répond <b>« ✓ Je viens »</b> ou <b>« ✕ Je ne viens pas »</b>. On ne peut changer que sa propre réponse ; le chef et l\'organisateur peuvent corriger.',
+      'On prévient tous les invités en une fois : <b>« ✉ Envoyer à tous par e-mail »</b>, ou WhatsApp dans le groupe de l\'événement. Chacun répond <b>« ✓ Je viens »</b> ou <b>« ✕ Je ne viens pas »</b>. On ne peut changer que sa propre réponse ; le chef et l\'organisateur peuvent corriger.',
       'Après la réunion, on écrit le <b>compte rendu</b> et on ajoute les tâches décidées aux missions.'
     ]],
     ['program', '⏱️ Programme et participants', [
       'Le <b>Programme</b> donne chaque moment de l\'événement, jour par jour, avec l\'équipe responsable.',
+      'Programme déjà prêt ailleurs (Word, Canva…) ? Enregistrez-le en <b>PDF</b> et déposez-le dans « Programme » : tout le monde peut l\'ouvrir dans l\'application.',
       '<b>Participants</b> (organisateur) : qui vient, qui a invité qui, qui est inscrit, et qui était présent chaque jour.'
     ]],
     ['regs', '📝 Inscriptions publiques (lien pour tout le monde)', [
@@ -5148,15 +5290,34 @@ var qrcode = function() {
         if (!cc) { cc = catFromTeam(t); state.catalog.push(cc); t.catId = cc.id; }
         else Object.assign(cc, { name: t.name, color: t.color, lead: t.lead, phone: t.phone, people: catFromTeam(t).people, hidden: false });
       } else if (!t.catId) { var nc = catFromTeam(t); nc.hidden = true; state.catalog.push(nc); t.catId = nc.id; }
-    }, t ? { deleteLabel: 'Retirer de l\'événement', onDelete: function () {
-      var n = teamMissions(ev, t.id).length;
-      if (!confirm('Retirer l\'équipe « ' + t.name + ' » de cet événement' + (n ? ' avec ' + plur(n, 'mission', 'missions') : '') + ' ? Elle reste dans vos équipes habituelles.')) return false;
-      dropFiles(ev, teamFiles(ev, t.id)); ev.files = ev.files.filter(function (f) { return f.teamId !== t.id; });
-      ev.teams = ev.teams.filter(function (x) { return x.id !== t.id; });
-      ev.missions = ev.missions.filter(function (m) { return m.teamId !== t.id; });
-      log(ev, 'a retiré l\'équipe « ' + t.name + ' » de l\'événement.');
-      ui.view = 'teams';
-    } } : null);
+    }, t ? { deleteLabel: '🗑 Supprimer l\'équipe', onDelete: function () { return delTeam(ev, t) ? undefined : false; } } : null);
+  }
+  /* v6.8 : supprimer une équipe de l'événement (bouton 🗑 bien visible). Ses missions, documents, dépenses et ses personnes
+     dans « Répartition des rôles » partent avec elle. L'équipe habituelle (pour les prochains événements) est gardée. */
+  function delTeam(ev, t) {
+    var n = teamMissions(ev, t.id).length;
+    if (!confirm('Supprimer l\'équipe « ' + t.name + ' » de « ' + ev.name + ' »' + (n ? ' avec ' + plur(n, 'mission', 'missions') : '') + ' ?\n\nSes missions et documents sont supprimés (ses dépenses restent dans le budget de l\'événement). Elle reste proposée dans vos équipes habituelles.')) return false;
+    dropFiles(ev, teamFiles(ev, t.id)); ev.files = ev.files.filter(function (f) { return f.teamId !== t.id; });
+    ev.teams = ev.teams.filter(function (x) { return x.id !== t.id; });
+    ev.missions = ev.missions.filter(function (m) { return m.teamId !== t.id; });
+    (ev.expenses || []).forEach(function (x) { if (x.teamId === t.id) x.teamId = ''; }); // les dépenses restent dans le budget de l'événement
+    (ev.program || []).forEach(function (p) { if (p.teamId === t.id) p.teamId = ''; });
+    (ev.meetings || []).forEach(function (mt) { if (mt.teamIds) mt.teamIds = mt.teamIds.filter(function (x) { return x !== t.id; }); });
+    if (ev.checkins) Object.keys(ev.checkins).forEach(function (k) { if (k.split('|')[1] === t.id) delete ev.checkins[k]; });
+    // En ligne : les personnes choisies pour cette équipe n'y sont plus (leurs autres équipes restent).
+    if (ON.on && t.catId && ON.mt && !ev.teams.some(function (x) { return x.catId === t.catId; })) {
+      var gone = ON.mt.filter(function (x) { return x.cat_id === t.catId; });
+      gone.forEach(function (x) {
+        var u = x.user_id; mtDel(u, t.catId);
+        var m = memRow(u), left = ON.mt.some(function (y) { return y.user_id === u; }), out = !left && m && m.role !== 'org';
+        if (out) ON.mem = ON.mem.filter(function (y) { return y.user_id !== u; }); else memFix(u);
+        rolesQueue(function () { return Cloud.removeTeam(u, t.catId).then(function () { return out ? Cloud.removeMember(u) : syncMember(u); }); });
+      });
+    }
+    log(ev, 'a supprimé l\'équipe « ' + t.name + ' » de l\'événement.');
+    toast('Équipe « ' + t.name + ' » supprimée.');
+    if (ui.view === 'team') ui.view = 'teams';
+    return true;
   }
 
   /* Ajouter une équipe à l'événement : une équipe habituelle, ou une nouvelle. */
@@ -5274,7 +5435,11 @@ var qrcode = function() {
       var sh = v.shift; delete v.shift;
       if (p && sh && v.day === p.day && v.end && p.end && toMin(v.end) != null && toMin(p.end) != null) {
         var dm = toMin(v.end) - toMin(p.end), old = p.start;
-        if (dm) ev.program.forEach(function (x) { if (x !== p && x.day === p.day && x.start >= (p.end || old) ) { x.start = fromMin(toMin(x.start) + dm); if (x.end) x.end = fromMin(toMin(x.end) + dm); } });
+        var nxt = ev.program.filter(function (x) { return x !== p && x.day === p.day && x.start >= (p.end || old); });
+        // v6.8 : ne plus bloquer en silence les moments à 23:59 quand le décalage dépasse minuit.
+        var over = nxt.filter(function (x) { return toMin(x.end || x.start) + dm > 23 * 60 + 59; }).length;
+        if (dm && over && !confirm(plur(over, 'moment qui suit dépasserait', 'moments qui suivent dépasseraient') + ' minuit si on les décale (ils resteraient bloqués à 23:59).\n\nOK = décaler quand même · Annuler = ne pas décaler les moments qui suivent')) dm = 0;
+        if (dm) nxt.forEach(function (x) { x.start = fromMin(toMin(x.start) + dm); if (x.end) x.end = fromMin(toMin(x.end) + dm); });
       }
       if (p) Object.assign(p, v); else ev.program.push(Object.assign({ id: uid('p'), done: false }, v));
     }, p ? { onDelete: function () { ev.program = ev.program.filter(function (x) { return x.id !== p.id; }); } } : null);
@@ -5445,6 +5610,7 @@ var qrcode = function() {
         toast(name + ' est maintenant chef de « ' + t.name + ' ».');
       }, { saveLabel: 'Nommer chef' });
     },
+    'del-team': function (el, ev) { var t = teamOf(ev, el.getAttribute('data-id')); if (t && delTeam(ev, t)) { save(); render(); } },
     'edit-team': function (el, ev) { formTeam(ev, teamOf(ev, el.getAttribute('data-id'))); },
     'open-team': function (el) { go(isOrg() ? 'team' : 'myteam', el.getAttribute('data-id')); },
     'new-mission': function (el, ev) { formMission(ev, null, el.getAttribute('data-team') || (ui.view === 'team' ? ui.teamId : '')); },
@@ -5610,6 +5776,18 @@ var qrcode = function() {
       save(); render(); toast('Comptes complets ✓ L\'organisateur voit l\'équipe en vert.');
     },
     'fin-reopen': function (el, ev) { var t = teamOf(ev, el.getAttribute('data-id')); t.fin = null; log(ev, 'a rouvert les comptes de l\'équipe « ' + t.name + ' ».'); save(); render(); },
+    'set-need': function (el, ev) {
+      var t = teamOf(ev, el.getAttribute('data-id')); if (!t || !canEditTeam(t.id)) return;
+      openForm('Budget total · ' + t.name, [
+        { type: 'note', k: '_n', html: 'Le montant total dont l\'équipe a besoin pour l\'événement. Ensuite, vous le répartissez comme vous voulez, ligne par ligne. L\'organisateur le voit dans « Budget & finances ».' },
+        { k: 'need', label: 'Budget total demandé (€)', type: 'money', hint: 'Laissez vide pour enlever le total.' }
+      ], { need: t.need }, function (v) {
+        t.need = v.need;
+        log(ev, t.need == null ? 'a enlevé le budget total de « ' + t.name + ' ».' : 'a demandé un budget total de ' + fmtMoney(t.need) + ' pour « ' + t.name + ' ».');
+      });
+    },
+    'add-part': function (el, ev) { var t = teamOf(ev, el.getAttribute('data-team')); if (t && canEditTeam(t.id)) formPart(ev, t, null); },
+    'edit-part': function (el, ev) { var t = teamOf(ev, el.getAttribute('data-team')); if (t && canEditTeam(t.id)) formPart(ev, t, (t.parts || []).filter(function (x) { return x.id === el.getAttribute('data-id'); })[0]); },
     'set-alloc': function (el, ev) { formAlloc(ev, teamOf(ev, el.getAttribute('data-id'))); },
     'alloc-all': function (el, ev) {
       teamMissionsAll(ev).forEach(function (m) { var inp = $('#f-a_' + m.id); if (inp && m.req && inp.value === '') inp.value = m.req; });
@@ -5655,9 +5833,19 @@ var qrcode = function() {
     },
     'wa-meeting': function (el, ev) {
       var mt = mtById(ev, el);
-      wa('📅 Réunion : *' + mt.title + '*\n« ' + ev.name + ' »\n\n🕖 ' + mtWhen(mt) + (mt.place ? '\n📍 ' + mt.place : '') + (mt.link ? '\n🎥 ' + mt.link : '') +
-        '\n👥 ' + mtWho(ev, mt) + (mt.agenda ? '\n\nOrdre du jour :\n' + mt.agenda.split('\n').filter(function (l) { return l.trim(); }).map(function (l, i) { return (i + 1) + '. ' + l.replace(/^[-•\d.)\s]+/, ''); }).join('\n') : '') +
-        '\n\nMerci de répondre : ✅ je viens / ❌ je ne viens pas');
+      wa(mtText(ev, mt));
+    },
+    'join': function (el) { var u = safeUrl(el.getAttribute('data-l')); if (u) window.open(u, '_blank', 'noopener'); },
+    'mail-meeting': function (el, ev) {
+      var mt = mtById(ev, el); if (!mt) return;
+      var subject = 'Réunion « ' + mt.title + ' » · ' + mtWhen(mt), body = mtText(ev, mt, true);
+      var send = function (list) {
+        var n = mailTo(list, subject, body);
+        toast(n ? 'Votre messagerie s\'ouvre avec ' + plur(n, 'adresse', 'adresses') + ' en copie cachée : il ne reste qu\'à envoyer.' : 'Votre messagerie s\'ouvre : ajoutez les adresses des invités, puis envoyez.');
+      };
+      if (!(ON.on && isOrg() && ON.space)) { send([]); return; }
+      toast('Recherche des adresses e-mail des invités…');
+      Promise.all([Cloud.members(), Cloud.teamMembers().catch(function () { return []; })]).then(function (a) { send(mtEmails(ev, mt, a[0] || [], a[1] || [])); }, function () { send([]); });
     },
     'mt-minutes': function (el, ev) {
       var mt = mtById(ev, el);
@@ -5809,6 +5997,19 @@ var qrcode = function() {
       el.value = '';
       return 'norender';
     },
+    'prog-pdf': function (el, ev) {
+      var file = el.files && el.files[0]; el.value = '';
+      if (!file) return 'norender';
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('Choisissez un fichier PDF.'); return 'norender'; }
+      if (file.size > maxFile()) { toast('« ' + file.name + ' » est trop lourd (plus de ' + Math.round(maxFile() / 1048576) + ' Mo).'); return 'norender'; }
+      var old = progPdfs(ev), meta = { id: uid('f'), teamId: PROG_FILE, name: file.name, size: file.size, type: 'application/pdf', at: new Date().toISOString(), by: actor(ev) };
+      Files.put(meta.id, file).then(function () {
+        dropFiles(ev, old); ev.files = ev.files.filter(function (f) { return f.teamId !== PROG_FILE; });
+        ev.files.push(meta); log(ev, 'a déposé le programme en PDF « ' + file.name + ' ».');
+        save(); render(); toast('Programme PDF déposé : tout le monde peut l\'ouvrir dans « Programme ».');
+      }).catch(function () { toast('Impossible d\'enregistrer « ' + file.name + ' » (mémoire du navigateur pleine ?).'); });
+      return 'norender';
+    },
     'sub-who': function (el, ev) {
       var m = findM(ev, el), s = m.subtasks.filter(function (x) { return x.id === el.getAttribute('data-s'); })[0];
       s.who = el.value;
@@ -5856,6 +6057,7 @@ var qrcode = function() {
     if (state.role.kind === 'org') return true;
     if (['core', 'team', 'cat', 'prog', 'checkin', 'incident', 'meeting', 'rsvp'].indexOf(k) >= 0) return true;
     if (k === 'money') return anyLead(); // v6.5 : budget, objectif, total de la cagnotte : jamais pour un membre
+    if (k === 'file' && c === PROG_FILE) return true; // v6.8 : le programme en PDF est pour tout le monde
     var r = teamRole(c);
     if (!r) return false;
     if (['mission', 'sub', 'file', 'comment'].indexOf(k) >= 0) return true;
@@ -5897,8 +6099,8 @@ var qrcode = function() {
       put('money', ev.id, ev.id, null, money);
       put('debrief', ev.id, ev.id, null, ev.debrief || {});
       ev.teams.forEach(function (t, i) {
-        put('team', t.id, ev.id, t.catId, Object.assign(omit(t, ['alloc', 'fin']), { pos: pos(t, i) }));
-        put('tfin', t.id, ev.id, t.catId, { alloc: t.alloc == null ? null : t.alloc, fin: t.fin == null ? null : t.fin });
+        put('team', t.id, ev.id, t.catId, Object.assign(omit(t, ['alloc', 'fin', 'need', 'parts']), { pos: pos(t, i) }));
+        put('tfin', t.id, ev.id, t.catId, { alloc: t.alloc == null ? null : t.alloc, fin: t.fin == null ? null : t.fin, need: t.need == null ? null : t.need, parts: t.parts || [] });
       });
       ev.missions.forEach(function (m, i) {
         var c = tc(m.teamId);
@@ -5908,7 +6110,7 @@ var qrcode = function() {
       });
       LIST_KINDS.forEach(function (p) {
         (ev[p[1]] || []).forEach(function (x, i) {
-          var c = p[0] === 'contrib' ? fc : ['expense', 'file', 'incident', 'comment'].indexOf(p[0]) >= 0 ? tc(x.teamId) : null;
+          var c = p[0] === 'contrib' ? fc : p[0] === 'file' && x.teamId === PROG_FILE ? PROG_FILE : ['expense', 'file', 'incident', 'comment'].indexOf(p[0]) >= 0 ? tc(x.teamId) : null;
           put(p[0], x.id, ev.id, c, Object.assign(omit(x, p[0] === 'meeting' ? ['rsvp'] : []), { pos: pos(x, i) }));
           if (p[0] === 'meeting') Object.keys(x.rsvp || {}).forEach(function (k) { put('rsvp', x.id + '|' + k, ev.id, null, { m: x.id, k: k, v: x.rsvp[k] }); });
         });
@@ -5942,6 +6144,7 @@ var qrcode = function() {
       var e = E(r); if (!e) return;
       var t = r.data, f = tfin[r.id];
       t.alloc = f && f.data.alloc != null ? f.data.alloc : null; t.fin = f && f.data.fin != null ? f.data.fin : null;
+      t.need = f && f.data.need != null ? f.data.need : null; t.parts = f && Array.isArray(f.data.parts) ? f.data.parts : [];
       if (f) use(f);
       e.teams.push(t);
     });
@@ -6482,7 +6685,9 @@ var qrcode = function() {
         '<select class="roles-add" data-chg="roles-add" data-c="' + esc(t.catId) + '" aria-label="Ajouter une personne à ' + esc(t.name) + '"><option value="">+ Ajouter une personne…</option>' + opts(ids) + '</select></div>';
     }).join('') + '</div>';
     var orgs = ON.mem.filter(function (m) { return m.role === 'org'; });
-    h += '<div class="card mt"><h3>Organisateurs</h3><p class="small muted">Ils voient et modifient tout l\'événement.</p>' + orgs.map(function (m) { return '<div class="roles-row"><b>' + esc(personName(m.user_id)) + '</b>' + (m.user_id === me ? '' : stChip(m)) + '</div>'; }).join('') +
+    h += '<div class="card mt"><h3>Organisateurs</h3><p class="small muted">Ils voient et modifient tout l\'événement.</p>' + orgs.map(function (m) { var nm = personName(m.user_id); return '<div class="roles-row"><b>' + esc(nm) + '</b>' + (m.user_id === me ? '<span class="chip">vous</span>' : stChip(m) +
+        // v6.8 : un co-organisateur se retire comme un chef ou un membre (avant ou après la publication).
+        '<button class="cl-tx" data-act="roles-orgdel" data-u="' + m.user_id + '" title="Retirer des organisateurs" aria-label="Retirer ' + esc(nm) + ' des organisateurs">✕</button>') + '</div>'; }).join('') +
       '<select class="roles-add" data-chg="roles-org" aria-label="Ajouter un co-organisateur"><option value="">+ Ajouter un co-organisateur…</option>' + opts(orgs.map(function (m) { return m.user_id; })) + '</select></div>';
     h += '<div class="card mt"><h3>Quelqu\'un n\'est pas dans la liste ?</h3><p class="small muted">La liste montre toutes les personnes inscrites dans l\'application. Si quelqu\'un ne l\'a pas encore, envoyez-lui un lien : il s\'inscrit et arrive directement dans l\'équipe choisie.</p>' + btn('🔗 Envoyer un lien d\'invitation', 'cl-invite', '') + '</div>';
     return h;
@@ -6612,14 +6817,19 @@ var qrcode = function() {
       var pp = notifyParts(ev, m.user_id), np = m.status !== 'draft' && m.answer && pp.pending.length, wait = m.status === 'draft' || pp.draft.length;
       var sum = m.role === 'org' ? 'co-organisateur' : np ? 'Nouveau : ' + pp.pending.join(', ') + (pp.kept.length ? ' · déjà : ' + pp.kept.join(', ') : '') : pp.pending.concat(pp.kept).join(', ');
       return '<div class="notify-row"><div><b>' + esc(personName(m.user_id)) + '</b> ' + stChip(m) + (np ? ' <span class="chip warn">⏳ nouveau rôle à confirmer</span>' : '') + (pp.draft.length && m.status !== 'draft' ? ' <span class="chip">nouveau rôle en brouillon</span>' : '') + '<br><small class="muted">' + esc(sum) + (ph ? ' · ' + esc(ph) : ' · pas de numéro') + '</small></div>' +
-        btn('WhatsApp', 'cl-wa', wait ? 'btn-sm' : 'btn-gold btn-sm', ' data-t="' + esc(txt) + '" data-p="' + esc(ph || '') + '"' + (wait ? ' disabled title="Publiez d\'abord les rôles"' : '')) + '</div>';
+        '<span class="nr-btns">' + btn('WhatsApp', 'cl-wa', wait ? 'btn-sm' : 'btn-gold btn-sm', ' data-t="' + esc(txt) + '" data-p="' + esc(ph || '') + '"' + (wait ? ' disabled title="Publiez d\'abord les rôles"' : '')) +
+        // v6.8 : aussi par e-mail (l'adresse donnée à l'inscription dans l'application).
+        (okMail(m.email) ? btn('✉ E-mail', 'cl-mail', 'btn-sm', ' data-t="' + esc(txt) + '" data-e="' + esc(m.email) + '" data-s="' + esc('Event Manager Pro · votre rôle pour « ' + ev.name + ' »') + '"' + (wait ? ' disabled title="Publiez d\'abord les rôles"' : '')) : '') + '</span></div>';
     }).join('') + '</div>';
     var grp = 'Bonjour à tous ! Les équipes de « ' + ev.name + ' »' + (ev.start ? ' (' + fmtDay(ev.start) + ')' : '') + ' sont prêtes :\n' + ev.teams.map(function (t) {
       var rows = (ON.mt || []).filter(function (x) { var m = (ON.mem || []).filter(function (y) { return y.user_id === x.user_id; })[0]; return x.cat_id === t.catId && x.status !== 'draft' && x.answer !== 'no' && m && m.status !== 'draft' && m.answer !== 'no'; });
       var ld = rows.filter(function (x) { return x.role === 'lead'; }).map(function (x) { return personName(x.user_id); }), mb = rows.filter(function (x) { return x.role === 'member'; }).map(function (x) { return personName(x.user_id); });
       return '• ' + t.name + (ld.length ? ' : chef ' + ld.join(', ') : '') + (mb.length ? ' ; membres ' + mb.join(', ') : '');
     }).join('\n') + '\nOuvrez Event Manager Pro pour voir votre rôle et répondre : ' + location.origin + location.pathname;
-    h += '<div class="card mt"><h2>Message pour le groupe WhatsApp</h2><textarea class="notify-grp" readonly rows="7">' + esc(grp) + '</textarea><div class="m-actions">' + btn('Envoyer au groupe', 'cl-wa', 'btn-gold', ' data-t="' + esc(grp) + '"') + btn('Copier', 'cl-copy', '', ' data-l="' + esc(grp) + '"') + '</div></div>';
+    var mails = ppl.filter(function (m) { return m.status !== 'draft' && m.answer !== 'no' && okMail(m.email); }).map(function (m) { return m.email; });
+    h += '<div class="card mt"><h2>Message pour le groupe (WhatsApp ou e-mail)</h2><textarea class="notify-grp" readonly rows="7">' + esc(grp) + '</textarea><div class="m-actions">' + btn('Envoyer au groupe', 'cl-wa', 'btn-gold', ' data-t="' + esc(grp) + '"') +
+      (mails.length ? btn('✉ Envoyer à tous par e-mail (' + mails.length + ')', 'cl-mail', '', ' data-t="' + esc(grp) + '" data-e="' + esc(mails.join(',')) + '" data-s="' + esc('Event Manager Pro · les équipes de « ' + ev.name + ' »') + '"') : '') +
+      btn('Copier', 'cl-copy', '', ' data-l="' + esc(grp) + '"') + '</div><p class="muted small">L\'e-mail part une seule fois à tout le monde, en copie cachée.</p></div>';
     return h;
   }
   function clSubmit(f) {
@@ -6879,6 +7089,7 @@ var qrcode = function() {
       rolesQueue(function () { return Cloud.removeMember(u); }, 'Personne retirée.');
     },
     'cl-wa': function (el) { wa(el.getAttribute('data-t'), el.getAttribute('data-p')); },
+    'cl-mail': function (el) { mailTo((el.getAttribute('data-e') || '').split(','), el.getAttribute('data-s') || 'Event Manager Pro', el.getAttribute('data-t') || ''); },
     'cl-import': function () { importLocal(); },
     'ev-yes': function (el) { answerEvent(el.getAttribute('data-id'), 'yes', el.getAttribute('data-c'), el); },
     'ev-no': function (el) { var c = el.getAttribute('data-c'); if (confirm(c ? 'Vous ne pouvez pas prendre ce rôle ? L\'organisateur sera prévenu.' : 'Vous ne pouvez pas servir pour cet événement ? L\'organisateur sera prévenu.')) answerEvent(el.getAttribute('data-id'), 'no', c, el); },
@@ -6895,6 +7106,14 @@ var qrcode = function() {
       if (gone) ON.mem = ON.mem.filter(function (x) { return x.user_id !== u; }); else memFix(u);
       rosterSync();
       rolesQueue(function () { return Cloud.removeTeam(u, c).then(function () { return gone ? Cloud.removeMember(u) : syncMember(u); }); }, gone ? 'Retiré(e) de l\'événement.' : 'Retiré(e) de l\'équipe.');
+    },
+    'roles-orgdel': function (el) {
+      var u = el.getAttribute('data-u'), m = memRow(u); if (!m) return;
+      var nm = personName(u), teams = (ON.mt || []).filter(function (x) { return x.user_id === u; }).length, pub = m.status !== 'draft';
+      if (!confirm('Retirer ' + nm + ' des co-organisateurs ?' + (teams ? ' Ses équipes restent.' : ' ' + nm + ' ne verra plus l\'événement.') + (pub ? '' : ' (Rien n\'était encore publié : personne n\'est prévenu.)'))) return;
+      if (teams) { m.role = 'member'; memFix(u); } else ON.mem = ON.mem.filter(function (x) { return x.user_id !== u; });
+      rosterSync();
+      rolesQueue(function () { return teams ? Cloud.setMember(u, { role: m.role, cat_id: m.cat_id }) : Cloud.removeMember(u); }, nm + (teams ? ' n\'est plus co-organisateur (garde ses équipes).' : ' n\'est plus co-organisateur.'));
     },
     'roles-pub': function (el) {
       if (ON.pubBusy) return;
