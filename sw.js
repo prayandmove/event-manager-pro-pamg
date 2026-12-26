@@ -1,8 +1,39 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '7.1';
+const VERSION = '7.3';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
+/* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
+   Un seul fichier pour deux endroits : la liste « Nouveautés » de l'application et la notification du téléphone (sw.js). */
+var empNotif = function (k, d, l) {
+  d = d || {};
+  var p = function (fr, de, en) { return l === 'de' ? de : l === 'en' ? en : fr; };
+  var q = function (x) { return p('« ' + x + ' »', '„' + x + '“', '“' + x + '”'); };
+  var day = function (s) {
+    var x = new Date(String(s || '') + 'T12:00:00'); if (!s || isNaN(x)) return '';
+    return x.toLocaleDateString(p('fr-FR', 'de-DE', 'en-GB'), { weekday: 'short', day: 'numeric', month: 'long' });
+  };
+  var when = day(d.date) + (day(d.date) && d.time ? p(' à ', ' um ', ' at ') + d.time : '');
+  var line = [when, d.place].filter(Boolean).join(' · '), n = Number(d.n) || 1, t = '', b = '', v = '';
+  if (k === 'role') {
+    var rs = (d.roles || []).map(function (r) { return (r.r === 'lead' ? p('chef', 'Leitung', 'leader') : p('membre', 'Mitglied', 'member')) + (r.c ? ' · ' + r.c : ''); });
+    if (d.org) rs.unshift(p('co-organisateur', 'Mitorganisator', 'co-organiser'));
+    t = p('Vous avez été choisi(e) : ', 'Sie wurden ausgewählt: ', 'You have been chosen: ') + (d.e || '');
+    b = [rs.join(', '), day(d.date)].filter(Boolean).join(' — ') + (d.org && !(d.roles || []).length ? '' : p('. Touchez pour répondre.', '. Tippen, um zu antworten.', '. Tap to answer.'));
+    v = 'home';
+  } else if (k === 'meeting') { t = p('Nouvelle réunion : ', 'Neues Treffen: ', 'New meeting: ') + (d.t || ''); b = line; v = 'meetings'; }
+  else if (k === 'meeting_chg') { t = p('Réunion modifiée : ', 'Treffen geändert: ', 'Meeting changed: ') + (d.t || ''); b = line; v = 'meetings'; }
+  else if (k === 'meeting_del') { t = p('Réunion annulée : ', 'Treffen abgesagt: ', 'Meeting cancelled: ') + (d.t || ''); b = when; v = 'meetings'; }
+  else if (k === 'minutes') { t = p('Compte rendu disponible : ', 'Protokoll verfügbar: ', 'Minutes available: ') + (d.t || ''); v = 'meetings'; }
+  else if (k === 'mission') {
+    t = n > 1 ? n + p(' nouvelles missions', ' neue Missionen', ' new missions') : p('Nouvelle mission : ', 'Neue Mission: ', 'New mission: ') + (d.t || '');
+    b = d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : ''; v = 'myteam';
+  } else if (k === 'event') { t = p('Date ou lieu changé : ', 'Datum oder Ort geändert: ', 'Date or place changed: ') + (d.e || ''); b = line; }
+  else t = p('Du nouveau dans ', 'Neues bei ', 'News in ') + (d.e || 'Event Manager Pro');
+  if (d.e && k !== 'role' && k !== 'event') b = (b ? b + ' — ' : '') + d.e;
+  return { t: t, b: b, v: v };
+};
+
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -33,5 +64,27 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => cached);
     return cached || net;
+  }));
+});
+
+/* v7.3 : notifications. Le service d'envoi donne le sujet (rôle, réunion, mission…), le texte est écrit ici dans la langue de la personne. */
+self.addEventListener('push', e => {
+  let m = {};
+  try { m = e.data ? e.data.json() : {}; } catch (x) { m = {}; }
+  const x = empNotif(m.k, m.d, m.l);
+  const jobs = [self.registration.showNotification(x.t, {
+    body: x.b, icon: './icons/icon-192.png', badge: './icons/icon-192.png', lang: m.l || 'fr',
+    tag: [m.k, m.s, m.r].join('.'), renotify: true, data: { s: m.s, k: m.k }
+  }), self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => cs.forEach(c => c.postMessage({ t: 'emp-push' })))];
+  if (self.navigator.setAppBadge && m.u) jobs.push(self.navigator.setAppBadge(m.u).catch(() => {}));
+  e.waitUntil(Promise.all(jobs));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {};
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    const c = cs.find(w => w.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ t: 'emp-open', s: d.s, k: d.k }); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope + (d.s ? '?notif=' + encodeURIComponent(d.s + '.' + d.k) : ''));
   }));
 });
