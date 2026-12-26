@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '7.3';
+const VERSION = '7.4';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
