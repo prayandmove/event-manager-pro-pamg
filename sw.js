@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '7.4';
+const VERSION = '7.5';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
@@ -28,6 +28,16 @@ var empNotif = function (k, d, l) {
   else if (k === 'mission') {
     t = n > 1 ? n + p(' nouvelles missions', ' neue Missionen', ' new missions') : p('Nouvelle mission : ', 'Neue Mission: ', 'New mission: ') + (d.t || '');
     b = d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : ''; v = 'myteam';
+  } else if (k === 'work') { // v7.5 : ce qu'une équipe a ajouté (pour l'organisateur)
+    var c = function (x, fr1, fr2, de1, de2, en1, en2) { x = Number(d[x]) || 0; return x ? x + ' ' + (x > 1 ? p(fr2, de2, en2) : p(fr1, de1, en1)) : ''; };
+    t = p('Équipe ', 'Team ', 'Team ') + q(d.c || '') + p(' : du nouveau', ': Neues', ': news');
+    b = [c('m', 'nouvelle mission', 'nouvelles missions', 'neue Mission', 'neue Missionen', 'new mission', 'new missions'),
+      c('s', 'nouvelle tâche', 'nouvelles tâches', 'neue Aufgabe', 'neue Aufgaben', 'new task', 'new tasks'),
+      c('f', 'nouveau document', 'nouveaux documents', 'neues Dokument', 'neue Dokumente', 'new document', 'new documents'),
+      c('x', 'tâche faite', 'tâches faites', 'Aufgabe erledigt', 'Aufgaben erledigt', 'task done', 'tasks done'),
+      c('k', 'message', 'messages', 'Nachricht', 'Nachrichten', 'message', 'messages'),
+      Number(d.o) ? p('OK envoyé ✓', 'OK gesendet ✓', 'OK sent ✓') : ''].filter(Boolean).join(', ') + (d.by ? p(' · par ', ' · von ', ' · by ') + d.by : '');
+    v = 'team';
   } else if (k === 'event') { t = p('Date ou lieu changé : ', 'Datum oder Ort geändert: ', 'Date or place changed: ') + (d.e || ''); b = line; }
   else t = p('Du nouveau dans ', 'Neues bei ', 'News in ') + (d.e || 'Event Manager Pro');
   if (d.e && k !== 'role' && k !== 'event') b = (b ? b + ' — ' : '') + d.e;
@@ -74,7 +84,7 @@ self.addEventListener('push', e => {
   const x = empNotif(m.k, m.d, m.l);
   const jobs = [self.registration.showNotification(x.t, {
     body: x.b, icon: './icons/icon-192.png', badge: './icons/icon-192.png', lang: m.l || 'fr',
-    tag: [m.k, m.s, m.r].join('.'), renotify: true, data: { s: m.s, k: m.k }
+    tag: [m.k, m.s, m.r].join('.'), renotify: true, data: { s: m.s, k: m.k, r: m.r }
   }), self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => cs.forEach(c => c.postMessage({ t: 'emp-push' })))];
   if (self.navigator.setAppBadge && m.u) jobs.push(self.navigator.setAppBadge(m.u).catch(() => {}));
   e.waitUntil(Promise.all(jobs));
@@ -84,7 +94,7 @@ self.addEventListener('notificationclick', e => {
   const d = e.notification.data || {};
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const c = cs.find(w => w.url.startsWith(self.registration.scope));
-    if (c) { c.postMessage({ t: 'emp-open', s: d.s, k: d.k }); return c.focus(); }
-    return self.clients.openWindow(self.registration.scope + (d.s ? '?notif=' + encodeURIComponent(d.s + '.' + d.k) : ''));
+    if (c) { c.postMessage({ t: 'emp-open', s: d.s, k: d.k, r: d.r }); return c.focus(); }
+    return self.clients.openWindow(self.registration.scope + (d.s ? '?notif=' + encodeURIComponent(d.s + '.' + d.k + (d.k === 'work' && d.r ? '.' + d.r : '')) : ''));
   }));
 });
