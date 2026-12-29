@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '7.6';
+const VERSION = '7.7';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
@@ -38,6 +38,15 @@ var empNotif = function (k, d, l) {
       c('k', 'message', 'messages', 'Nachricht', 'Nachrichten', 'message', 'messages'),
       Number(d.o) ? p('OK envoyé ✓', 'OK gesendet ✓', 'OK sent ✓') : ''].filter(Boolean).join(', ') + (d.by ? p(' · par ', ' · von ', ' · by ') + d.by : '');
     v = 'team';
+  } else if (k === 'budreq' || k === 'bud') { // v7.7 : demande de budget (organisateurs) et réponse (chef de l'équipe)
+    var eur = function (x) { x = Number(x) || 0; return x.toLocaleString(p('fr-FR', 'de-DE', 'en-GB'), { style: 'currency', currency: 'EUR', minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }); };
+    var a = Number(d.a) || 0, r = Number(d.r) || 0, of = r ? eur(a) + p(' sur ', ' von ', ' of ') + eur(r) : eur(a);
+    if (k === 'budreq') t = (d.chg ? p('Demande de budget modifiée : ', 'Budgetanfrage geändert: ', 'Budget request changed: ') : p('Demande de budget : ', 'Budgetanfrage: ', 'Budget request: ')) + eur(r);
+    else if (!a) t = p('Budget refusé', 'Budget abgelehnt', 'Budget refused') + (r ? p(' : ', ': ', ': ') + eur(r) + p(' demandés', ' beantragt', ' requested') : '');
+    else if (a < r) t = p('Budget accordé en partie : ', 'Budget teilweise bewilligt: ', 'Budget partly granted: ') + of;
+    else t = (d.chg ? p('Budget modifié : ', 'Budget geändert: ', 'Budget changed: ') : p('Budget accordé : ', 'Budget bewilligt: ', 'Budget granted: ')) + eur(a);
+    b = [d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : '', d.t || p('budget de l\'équipe', 'Teambudget', 'team budget')].filter(Boolean).join(' · ') + (d.by ? p(' · par ', ' · von ', ' · by ') + d.by : '');
+    v = 'budget';
   } else if (k === 'event') { t = p('Date ou lieu changé : ', 'Datum oder Ort geändert: ', 'Date or place changed: ') + (d.e || ''); b = line; }
   else t = p('Du nouveau dans ', 'Neues bei ', 'News in ') + (d.e || 'Event Manager Pro');
   if (d.e && k !== 'role' && k !== 'event') b = (b ? b + ' — ' : '') + d.e;
