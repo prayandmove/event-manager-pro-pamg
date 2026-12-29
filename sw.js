@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '8.0';
+const VERSION = '8.2';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
@@ -18,7 +18,7 @@ var empNotif = function (k, d, l) {
   if (k === 'role') {
     var rs = (d.roles || []).map(function (r) { return (r.r === 'lead' ? p('chef', 'Leitung', 'leader') : p('membre', 'Mitglied', 'member')) + (r.c ? ' · ' + r.c : ''); });
     if (d.org) rs.unshift(p('co-organisateur', 'Mitorganisator', 'co-organiser'));
-    t = p('Vous avez été choisi(e) : ', 'Sie wurden ausgewählt: ', 'You have been chosen: ') + (d.e || '');
+    t = p('Vous avez été choisi(e) : ', 'Du wurdest ausgewählt: ', 'You have been chosen: ') + (d.e || '');
     b = [rs.join(', '), day(d.date)].filter(Boolean).join(' — ') + (d.org && !(d.roles || []).length ? '' : p('. Touchez pour répondre.', '. Tippen, um zu antworten.', '. Tap to answer.'));
     v = 'home';
   } else if (k === 'meeting') { t = p('Nouvelle réunion : ', 'Neues Treffen: ', 'New meeting: ') + (d.t || ''); b = line; v = 'meetings'; }
@@ -28,6 +28,10 @@ var empNotif = function (k, d, l) {
   else if (k === 'mission') {
     t = n > 1 ? n + p(' nouvelles missions', ' neue Missionen', ' new missions') : p('Nouvelle mission : ', 'Neue Mission: ', 'New mission: ') + (d.t || '');
     b = d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : ''; v = 'myteam';
+  } else if (k === 'task') { // v8.2 : vous êtes responsable d'une mission ou d'une tâche
+    t = (d.k === 'm' ? p('Vous êtes responsable de la mission : ', 'Du bist verantwortlich für die Mission: ', 'You are in charge of the mission: ') : p('Nouvelle tâche pour vous : ', 'Neue Aufgabe für dich: ', 'New task for you: ')) + (d.t || '');
+    b = [d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : '', day(d.date) ? p('avant le ', 'bis ', 'by ') + day(d.date) : ''].filter(Boolean).join(' · ') + (d.by ? p(' · par ', ' · von ', ' · by ') + d.by : '');
+    v = 'mytasks';
   } else if (k === 'work') { // v7.5 : ce qu'une équipe a ajouté (pour l'organisateur)
     var c = function (x, fr1, fr2, de1, de2, en1, en2) { x = Number(d[x]) || 0; return x ? x + ' ' + (x > 1 ? p(fr2, de2, en2) : p(fr1, de1, en1)) : ''; };
     t = p('Équipe ', 'Team ', 'Team ') + q(d.c || '') + p(' : du nouveau', ': Neues', ': news');
@@ -46,6 +50,7 @@ var empNotif = function (k, d, l) {
     else if (a < r) t = p('Budget accordé en partie : ', 'Budget teilweise bewilligt: ', 'Budget partly granted: ') + of;
     else t = (d.chg ? p('Budget modifié : ', 'Budget geändert: ', 'Budget changed: ') : p('Budget accordé : ', 'Budget bewilligt: ', 'Budget granted: ')) + eur(a);
     b = [d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : '', d.t || p('budget de l\'équipe', 'Teambudget', 'team budget')].filter(Boolean).join(' · ') + (d.by ? p(' · par ', ' · von ', ' · by ') + d.by : '');
+    if (k === 'bud' && d.w && a < r) b = q(d.w) + ' · ' + b; // v8.1 : le message de l'organisateur
     v = 'budget';
   } else if (k === 'event') { t = p('Date ou lieu changé : ', 'Datum oder Ort geändert: ', 'Date or place changed: ') + (d.e || ''); b = line; }
   else t = p('Du nouveau dans ', 'Neues bei ', 'News in ') + (d.e || 'Event Manager Pro');
