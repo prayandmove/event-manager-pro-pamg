@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '8.2';
+const VERSION = '8.3';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
@@ -19,7 +19,8 @@ var empNotif = function (k, d, l) {
     var rs = (d.roles || []).map(function (r) { return (r.r === 'lead' ? p('chef', 'Leitung', 'leader') : p('membre', 'Mitglied', 'member')) + (r.c ? ' · ' + r.c : ''); });
     if (d.org) rs.unshift(p('co-organisateur', 'Mitorganisator', 'co-organiser'));
     t = p('Vous avez été choisi(e) : ', 'Du wurdest ausgewählt: ', 'You have been chosen: ') + (d.e || '');
-    b = [rs.join(', '), day(d.date)].filter(Boolean).join(' — ') + (d.org && !(d.roles || []).length ? '' : p('. Touchez pour répondre.', '. Tippen, um zu antworten.', '. Tap to answer.'));
+    b = [rs.join(', '), day(d.date)].filter(Boolean).join(' — ') + (d.org && !(d.roles || []).length ? '' : d.ok ? '' : p('. Touchez pour répondre.', '. Tippen, um zu antworten.', '. Tap to answer.'));
+    if (Number(d.todo)) b = d.todo + (d.todo > 1 ? p(' tâches vous attendent', ' Aufgaben warten auf dich', ' tasks are waiting for you') : p(' tâche vous attend', ' Aufgabe wartet auf dich', ' task is waiting for you')) + ' — ' + b; // v8.3
     v = 'home';
   } else if (k === 'meeting') { t = p('Nouvelle réunion : ', 'Neues Treffen: ', 'New meeting: ') + (d.t || ''); b = line; v = 'meetings'; }
   else if (k === 'meeting_chg') { t = p('Réunion modifiée : ', 'Treffen geändert: ', 'Meeting changed: ') + (d.t || ''); b = line; v = 'meetings'; }
