@@ -4286,7 +4286,7 @@ var empNotif = function (k, d, l) {
   'use strict';
 
   var B = window.BRAND || {};
-  var APP_VERSION = '8.5';
+  var APP_VERSION = '8.6';
   var KEY = B.storageKey || 'emp_v2';
 
   /* ---------- Outils ---------- */
@@ -4683,6 +4683,8 @@ var empNotif = function (k, d, l) {
   var myTeam = function () { if (isOrg()) return null; var t = teamByCat(curEv(), state.role.catId); return t ? t.id : null; };
   var canEditTeam = function (tid) { return isOrg() || (isLead() && !!tid && myTeam() === tid); };
   var canTick = function (tid) { return canEditTeam(tid) || (isMember() && !!tid && myTeam() === tid); };
+  /* v8.6 : le OK appartient au chef de l'équipe, même quand il est aussi organisateur (avant, il perdait le bouton). */
+  var leadsTeam = function (t) { return !!t && (isOrg() ? ON.on && ON.tr[t.catId] === 'lead' : isLead() && myTeam() === t.id); };
   var isTreasurer = function (ev) { var t = !isOrg() && teamOf(ev, myTeam()); return isOrg() || (isLead() && t && /financ|tr[ée]sor/i.test(t.name)); };
   function roleName() {
     if (isOrg()) return 'Organisateur';
@@ -5220,7 +5222,7 @@ var empNotif = function (k, d, l) {
     h += '<div class="grid g2"><div class="card"><div class="okbox">' + ring(tp, true) + '<div style="flex:1;min-width:200px">' +
       '<p class="muted small">' + plur(ms.length, 'mission', 'missions') + ' · ' + sum(ms, function (m) { return m.subtasks.filter(function (s) { return s.done; }).length; }) + '/' + sum(ms, function (m) { return m.subtasks.length; }) + ' tâches faites</p>' +
       (ev.okDeadline ? '<p class="muted small">OK attendu avant le <b>' + fmtDate(ev.okDeadline, true) + '</b></p>' : '') + '</div></div></div>' +
-      '<div class="card">' + okCard(ev, t, tp, st, lead) + '</div></div>';
+      '<div class="card">' + okCard(ev, t, tp, st, leadsTeam(t)) + '</div></div>';
 
     var al = alertsFor(ev, tid).filter(function (a) { return a.l !== 'info'; });
     if (al.length) h += '<div class="card mt"><h2>À surveiller</h2>' + al.map(function (a) { return '<div class="alert ' + a.l + '"><span class="ic">!</span><span>' + esc(a.x) + '</span></div>'; }).join('') + '</div>';
@@ -5247,10 +5249,10 @@ var empNotif = function (k, d, l) {
         (t.ok && t.ok.note ? '<p class="small">« ' + esc(t.ok.note) + ' »</p>' : '');
     };
     if (st === 'wait') {
-      h += '<h3>' + (isOrg() ? 'En attente du OK de ' + esc(t.lead || 'ce chef') : tp >= 100 ? 'Tout est prêt ✓' : 'Pas encore tout fini') + '</h3>';
+      h += '<h3>' + (isOrg() && !lead ? 'En attente du OK de ' + esc(t.lead || 'ce chef') : tp >= 100 ? 'Tout est prêt ✓' : 'Pas encore tout fini') + '</h3>';
       if (t.refused) h += '<div class="alert bad"><span class="ic">!</span><span>Réserve refusée par l\'organisateur le ' + fmtStamp(t.refused.at) + (t.refused.note ? ' : « ' + esc(t.refused.note) + ' »' : '') + '</span></div>';
       h += '<p class="muted small">' + (tp >= 100 ? 'Toutes les tâches sont faites.' : !left.length ? 'Pas encore de mission ni de tâche pour cette équipe.' : 'Encore <b>' + left.length + ' tâche' + (left.length > 1 ? 's' : '') + '</b> à finir. Le OK vert est possible quand tout est vert.') + '</p></div></div>';
-      if (isOrg()) h += '<div class="m-actions">' + btn('Relancer par WhatsApp', 'remind-team', '', ' data-id="' + tid + '"') + viaMail('remind-team', '', ' data-id="' + tid + '"') + '</div>';
+      if (isOrg() && !lead) h += '<div class="m-actions">' + btn('Relancer par WhatsApp', 'remind-team', '', ' data-id="' + tid + '"') + viaMail('remind-team', '', ' data-id="' + tid + '"') + '</div>';
       else if (lead) h += '<div class="m-actions">' + (tp >= 100 ? btn('✓ Envoyer mon OK', 'send-ok', 'btn-ok btn-lg', ' data-id="' + tid + '"')
         : '<button class="btn btn-lg btn-off" disabled title="Possible à 100 %">✓ OK (encore ' + left.length + ' tâche' + (left.length > 1 ? 's' : '') + ')</button>' + btn('OK avec réserve', 'send-reserve', 'btn-reserve btn-lg', ' data-id="' + tid + '"')) + '</div>';
       else h += '<p class="muted small">C\'est le chef d\'équipe qui envoie le OK.</p>';
@@ -6906,7 +6908,7 @@ var empNotif = function (k, d, l) {
     },
     'send-ok': function (el, ev) {
       var t = teamOf(ev, el.getAttribute('data-id')), p = tProg(ev, t.id);
-      if (!isLead() || p < 100) { toast('Le OK vert est possible quand toutes les tâches sont faites (100 %).'); return; }
+      if (!leadsTeam(t) || p < 100) { toast('Le OK vert est possible quand toutes les tâches sont faites (100 %).'); return; }
       if (!confirm('Envoyer votre OK ? Vous confirmez que tout est prêt pour « ' + t.name + ' ».')) return;
       t.ok = { at: new Date().toISOString(), reserve: false, note: '' }; t.refused = null;
       log(ev, 'a envoyé son OK : tout est prêt.');
@@ -6914,7 +6916,7 @@ var empNotif = function (k, d, l) {
     },
     'send-reserve': function (el, ev) {
       var t = teamOf(ev, el.getAttribute('data-id')), p = tProg(ev, t.id), left = openItems(ev, t.id);
-      if (!isLead()) return;
+      if (!leadsTeam(t)) return;
       var fields = [{ type: 'note', k: '_n', html: 'Votre équipe est à <b>' + p + ' %</b>. Pour chaque tâche pas encore finie, dites <b>pourquoi</b> et <b>la solution prévue</b>. L\'organisateur acceptera ou refusera votre réserve.' }];
       left.forEach(function (x, i) {
         fields.push({ type: 'note', k: '_t' + i, html: '<div class="res-title">' + (i + 1) + '. ' + esc(x.title) + '</div>' });
@@ -6951,7 +6953,7 @@ var empNotif = function (k, d, l) {
         wa(L3('Bonjour ', 'Hallo ', 'Hello ') + (t.lead || '') + L3(', ta réserve pour l\'équipe ', ', dein Vorbehalt für das Team ', ', your reservation for the team ') + t.name + ' (' + Qm(ev.name) + L3(') n\'est pas acceptée :', ') wurde nicht angenommen:', ') was not accepted:') + '\n' + v.note + '\n\n' + L3('Merci de finir ces points puis de renvoyer ton OK.', 'Bitte erledige diese Punkte und schicke dann wieder dein OK.', 'Please finish these points, then send your OK again.'), t.phone, function () { return mailsOf(t); }); VIA = '';
       }, { saveLabel: 'Refuser et prévenir le chef' });
     },
-    'cancel-ok': function (el, ev) { var t = teamOf(ev, el.getAttribute('data-id')); t.ok = null; log(ev, 'a retiré son OK.'); save(); render(); },
+    'cancel-ok': function (el, ev) { var t = teamOf(ev, el.getAttribute('data-id')); if (!leadsTeam(t)) return; t.ok = null; log(ev, 'a retiré son OK.'); save(); render(); },
     'wa-ok': function (el, ev) {
       var t = teamOf(ev, el.getAttribute('data-id'));
       var it = t.ok && t.ok.items ? t.ok.items : [];
@@ -7266,7 +7268,7 @@ var empNotif = function (k, d, l) {
       log(ev, (s.done ? 'a coché' : 'a décoché') + ' « ' + s.title + ' » (' + m.title + ').');
       if (!s.done) resetOk(ev, m.teamId, 'une tâche a été décochée');
       if (before < 100 && mProg(m) >= 100) { log(ev, 'a terminé la mission « ' + m.title + ' ».'); toast('Mission « ' + m.title + ' » terminée ✓'); }
-      if (isLead() && tProg(ev, m.teamId) >= 100 && tStatus(teamOf(ev, m.teamId)) !== 'ok') toast('Tout est vert ! Vous pouvez envoyer votre OK.');
+      if (leadsTeam(teamOf(ev, m.teamId)) && tProg(ev, m.teamId) >= 100 && tStatus(teamOf(ev, m.teamId)) !== 'ok') toast('Tout est vert ! Vous pouvez envoyer votre OK.');
     },
     'mdone': function (el, ev) { var m = findM(ev, el); m.done = el.checked;
       // v8.2 : un simple membre responsable coche sa mission : la base vérifie que c'est bien lui (avant, son clic n'était jamais enregistré).
