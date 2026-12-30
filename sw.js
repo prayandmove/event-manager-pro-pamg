@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '8.4';
+const VERSION = '8.5';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
@@ -33,6 +33,13 @@ var empNotif = function (k, d, l) {
     t = (d.k === 'm' ? p('Vous êtes responsable de la mission : ', 'Du bist verantwortlich für die Mission: ', 'You are in charge of the mission: ') : p('Nouvelle tâche pour vous : ', 'Neue Aufgabe für dich: ', 'New task for you: ')) + (d.t || '');
     b = [d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : '', day(d.date) ? p('avant le ', 'bis ', 'by ') + day(d.date) : ''].filter(Boolean).join(' · ') + (d.by ? p(' · par ', ' · von ', ' · by ') + d.by : '');
     v = 'mytasks';
+  } else if (k === 'comment') { // v8.5 : un commentaire dans mon équipe, ou sur ce dont je suis responsable
+    t = (d.by || p('Quelqu’un', 'Jemand', 'Someone')) + p(' a commenté ', ' hat kommentiert: ', ' commented on ') + (d.k === 'm' ? p('la mission ', 'Mission ', 'the mission ') : d.k === 's' ? p('la tâche ', 'Aufgabe ', 'the task ') : p('le document ', 'Dokument ', 'the document ')) + q(d.t || '');
+    b = [d.x ? q(d.x) : d.f ? '📎 ' + d.f : '', d.c ? p('Équipe ', 'Team ', 'Team ') + q(d.c) : ''].filter(Boolean).join(' · ');
+    v = 'myteam';
+  } else if (k === 'prog') { // v8.5 : l'organisateur annonce le programme
+    t = d.chg ? p('Programme mis à jour', 'Programm aktualisiert', 'Programme updated') : p('Le programme est prêt', 'Das Programm ist fertig', 'The programme is ready');
+    b = [day(d.date), d.by ? p('par ', 'von ', 'by ') + d.by : ''].filter(Boolean).join(' · '); v = 'program';
   } else if (k === 'work') { // v7.5 : ce qu'une équipe a ajouté (pour l'organisateur)
     var c = function (x, fr1, fr2, de1, de2, en1, en2) { x = Number(d[x]) || 0; return x ? x + ' ' + (x > 1 ? p(fr2, de2, en2) : p(fr1, de1, en1)) : ''; };
     t = p('Équipe ', 'Team ', 'Team ') + q(d.c || '') + p(' : du nouveau', ': Neues', ': news');
@@ -110,6 +117,6 @@ self.addEventListener('notificationclick', e => {
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
     const c = cs.find(w => w.url.startsWith(self.registration.scope));
     if (c) { c.postMessage({ t: 'emp-open', s: d.s, k: d.k, r: d.r }); return c.focus(); }
-    return self.clients.openWindow(self.registration.scope + (d.s ? '?notif=' + encodeURIComponent(d.s + '.' + d.k + (d.k === 'work' && d.r ? '.' + d.r : '')) : ''));
+    return self.clients.openWindow(self.registration.scope + (d.s ? '?notif=' + encodeURIComponent(d.s + '.' + d.k + ((d.k === 'work' || d.k === 'comment') && d.r ? '.' + d.r : '')) : ''));
   }));
 });
