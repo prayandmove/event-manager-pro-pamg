@@ -1304,6 +1304,36 @@ body{letter-spacing:.005em}
 @keyframes vid-ping{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.55);opacity:0}}
 @media (prefers-reduced-motion:reduce){.vid-box,.vid-ic,.vid-play{transition:none}}
 @media (max-width:760px){.vid-stage{grid-template-columns:minmax(0,1fr);border-radius:24px;padding:18px 16px 20px;gap:20px}.vid-glass{width:100%;max-width:380px;margin:0 auto}}
+
+/* Effets : 1 apparition douce, 2 chiffres vivants, 3 boutons lumineux, 4 cartes en relief.
+   Classes fx1…fx4 sur <html>. Rien ne bouge si l'appareil demande moins d'animations. */
+:root{--fx-ease:cubic-bezier(.2,.8,.2,1)}
+html.fx1 #view.vt{animation:none}
+html.fx1 .fx-wait{opacity:0}
+.fx-in{animation:fx-in .52s var(--fx-ease) var(--fx-d,0ms) backwards}
+@keyframes fx-in{from{opacity:0;transform:translateY(22px)}}
+html.fx2 .fx-bar{transition:width 1.4s var(--fx-ease)!important}
+html.fx2 .fx-ring{transition:stroke-dashoffset 1.4s var(--fx-ease)!important}
+html{--fx-fl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 6h13M9.5 1.5 14 6l-4.5 4.5'/%3E%3C/svg%3E")}
+html.fx3 :is(.btn-gold,.btn-primary,.side-install:not(.is-done)):not(:disabled){background:linear-gradient(180deg,#F9DB78 0%,var(--gold) 52%,#DCA51C 100%);border-color:#D9A41D;color:var(--navy);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 6px 20px -2px rgba(232,181,44,.65);transition:filter .3s,transform .25s var(--fx-ease)}
+html.fx3 :is(.btn-gold,.btn-primary):not(.btn-sm):not(:disabled){animation:fx-lueur 2.8s ease-in-out infinite}
+@keyframes fx-lueur{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 8px 34px 2px rgba(232,181,44,.95)}}
+html.fx3 :is(.btn-gold,.btn-primary):not(.fx-nue):not(:disabled)::after{content:"";flex:none;width:16px;height:12px;background:currentColor;-webkit-mask:var(--fx-fl) center/contain no-repeat;mask:var(--fx-fl) center/contain no-repeat;animation:fx-fl 2.8s ease-in-out infinite}
+html.fx3 :is(.btn-gold,.btn-primary).btn-sm:not(.fx-nue):not(:disabled)::after{width:13px;height:10px}
+@keyframes fx-fl{0%,55%,100%{transform:none}70%{transform:translateX(6px)}85%{transform:translateX(-1px)}}
+html.fx3 :is(.btn-gold,.btn-primary):not(:disabled):active{transform:scale(.95)}
+@media (hover:hover){html.fx3 :is(.btn-gold,.btn-primary,.side-install:not(.is-done)):not(:disabled):hover{filter:brightness(1.07) saturate(1.1);transform:translateY(-2px)}}
+/* 4 : toutes les cartes se soulèvent, sauf celles où l'on écrit ou regarde une vidéo : elles gardent leur place. */
+html.fx4 #view :is(.card,.mission,.kpis,.billet,.up-row,.news-row,.ev-card):not(:is(.card,.mission) *):not(:has(input,select,textarea,video)){transition:transform .3s var(--fx-ease),box-shadow .3s,border-color .3s}
+html.fx4 #view :is(.evrow,.mrow,.trow,.alert,.news-row){transition:transform .28s var(--fx-ease),background .2s}
+html.fx4 #view :is(.team-card,.ev-card,.up-row,.news-row,.billet-home):active{transform:scale(.97)}
+html.fx4 #view :is(.evrow,.mrow,.trow,.alert):active{transform:scale(.98)}
+@media (hover:hover){
+  html.fx4 #view :is(.card,.mission,.kpis.releve,.billet,.up-row,.ev-card):not(:is(.card,.mission) *):not(:has(input,select,textarea,video)):not(:active):hover{transform:translateY(-7px);border-color:var(--gold);box-shadow:0 3px 6px rgba(10,18,48,.08),0 26px 46px -14px rgba(10,18,48,.38)}
+  html.fx4 #view :is(.evrow,.mrow,.trow,.alert,.news-row):not(:active):hover{transform:translateX(6px)}
+}
+@media (prefers-reduced-motion:reduce){.fx-in,html.fx3 :is(.btn-gold,.btn-primary),html.fx3 :is(.btn-gold,.btn-primary)::after{animation:none!important}html.fx1 .fx-wait{opacity:1}html.fx4 #view *{transform:none!important}}
+@media print{.fx-wait{opacity:1!important}.fx-in{animation:none!important}}
 </style>
 </head>
 <body>
@@ -10560,6 +10590,100 @@ var empNotif = function (k, d, l) {
 
   window.EMP = { form: openForm, tkCheck: function (t, e) { return tkCheck(t, e); }, tkToken: tkToken, paypalUrl: paypalUrl, go: function (v, t) { go(v, t); }, state: function () { return state; }, version: APP_VERSION, cloud: ON, save: function () { save(); render(); }, decompose: function () { return decompose(state); } };
 })();
+
+/* Effets visuels. Ils jouent quand on OUVRE une page, jamais quand les données se mettent à jour pendant qu'on travaille :
+   dans ce cas, seul un chiffre ou une barre qui change avance doucement de l'ancienne valeur à la nouvelle. */
+(function () {
+  var H = document.documentElement, view, page = null, mem = { b: [], n: [], r: [] }, io = null;
+  var calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var CARTES = '.card,.mission,.kpis,.hero,.billet,.up-row,.news-row,.ev-card,.alert,.vid-stage,.evlist,.trow';
+  var NOMBRES = '.kpi b,.billet-prog b,.cd,.tc-foot b,.big-num,.ring-txt b,.mring b,.m-pct';
+  function on(n) { return H.classList.contains('fx' + n) && !calme.matches; }
+  function tous(s) { return Array.prototype.slice.call(view.querySelectorAll(s)); }
+
+  /* 1 : apparition douce */
+  function apparaitre() {
+    if (io) io.disconnect();
+    if (!on(1) || !window.IntersectionObserver) return;
+    var els = tous(CARTES).filter(function (e) { var p = e.parentElement.closest(CARTES); return !p || !view.contains(p); }).slice(0, 80);
+    var montre = function (e, d) {
+      io.unobserve(e); e.classList.remove('fx-wait'); e.style.setProperty('--fx-d', d + 'ms'); e.classList.add('fx-in');
+      var fin = function (a) { if (a && a.target !== e) return; e.classList.remove('fx-in'); e.style.removeProperty('--fx-d'); e.removeEventListener('animationend', fin); };
+      e.addEventListener('animationend', fin);
+    };
+    io = new IntersectionObserver(function (l) {
+      var i = 0; l.forEach(function (x) { if (x.isIntersecting) montre(x.target, Math.min(i++, 6) * 55); });
+    }, { rootMargin: '0px 0px -24px 0px' });
+    els.forEach(function (e) { e.classList.add('fx-wait'); io.observe(e); });
+  }
+  function toutMontrer() { if (io) io.disconnect(); if (view) tous('.fx-wait').forEach(function (e) { e.classList.remove('fx-wait'); }); }
+
+  /* 2 : chiffres vivants. Le format (espaces, virgule, €) est gardé : on ne remplace que les chiffres du 1er nombre. */
+  var NB = /\d(?:[\d\s.,\u00a0\u202f]*\d)?/;
+  function lire(t) { var m = NB.exec(t); if (!m || m[0].length > 14) return null; return { t: t, i: m.index, m: m[0], v: Number(m[0].replace(/\D/g, '')) }; }
+  function ecrire(o, v) {
+    var ch = String(Math.round(v)), dec = /[.,](\d{1,2})$/.exec(o.m), min = dec ? dec[1].length + 1 : 1, out = '', k = ch.length;
+    while (ch.length < min) { ch = '0' + ch; } k = ch.length;
+    for (var j = o.m.length - 1; j >= 0 && k > 0; j--) { if (/\d/.test(o.m[j])) out = ch[--k] + out; else out = o.m[j] + out; }
+    return o.t.slice(0, o.i) + out + o.t.slice(o.i + o.m.length);
+  }
+  function noeud(b) { var n = b.lastChild; return n && n.nodeType === 3 ? n : null; }
+  function compter(b, de) {
+    var n = noeud(b), o = n && lire(n.nodeValue); if (!o || o.v === de) return null;
+    b._fx = o.t; b.setAttribute('data-noi18n', ''); n.nodeValue = ecrire(o, de);
+    return function () {
+      var t0 = null;
+      (function pas(t) {
+        if (!b.isConnected || b._fx !== o.t) return;
+        if (t0 === null) t0 = t; var x = Math.min(1, Math.max(0, (t - t0) / 1400)), e = 1 - Math.pow(1 - x, 3);
+        if (x < 1) { n.nodeValue = ecrire(o, de + (o.v - de) * e); requestAnimationFrame(pas); } else remettre(b);
+      })(performance.now());
+    };
+  }
+  function remettre(b) { if (b._fx) { noeud(b).nodeValue = b._fx; b._fx = null; b.removeAttribute('data-noi18n'); } }
+  /* Chaque chiffre et chaque barre part quand il arrive à l'écran, pas avant. */
+  var ioN = null, attente = [];
+  function vivants(entree) {
+    if (ioN) ioN.disconnect(); attente = [];
+    var bs = tous('.bar i,.kpi-bar i,.billet-bar i'), rs = tous('.ring circle:last-of-type,.mring circle:last-of-type'), ns = tous(NOMBRES);
+    ns.forEach(remettre); // « Rejouer » pendant que ça compte : on repart de la vraie valeur
+    var W = bs.map(function (b) { return b._fx || (b._fx = b.style.width); }), R = rs.map(function (r) { return r.getAttribute('stroke-dashoffset'); }), N = ns.map(function (b) { var n = noeud(b), o = n && lire(n.nodeValue); return o ? o.v : null; });
+    var meme = !entree && mem.b.length === W.length && mem.r.length === R.length && mem.n.length === N.length;
+    if (on(2) && (entree || meme) && window.IntersectionObserver) {
+      var va = function (e, f) { if (f) attente.push({ e: e, f: f }); };
+      bs.forEach(function (b, i) { var a = entree ? '0%' : mem.b[i]; b.classList.remove('fx-bar'); if (a === W[i]) { b.style.width = W[i]; return; } b.style.width = a; va(b.parentElement, function () { b.classList.add('fx-bar'); b.style.width = W[i]; }); });
+      rs.forEach(function (r, i) { var a = entree ? r.getAttribute('stroke-dasharray') : mem.r[i]; r.classList.remove('fx-ring'); if (a === R[i]) { r.style.strokeDashoffset = R[i]; return; } r.style.strokeDashoffset = a; va(r.ownerSVGElement, function () { r.classList.add('fx-ring'); r.style.strokeDashoffset = R[i]; }); });
+      ns.forEach(function (b, i) { if (N[i] !== null) va(b, compter(b, entree || mem.n[i] === null ? 0 : mem.n[i])); });
+      if (attente.length) {
+        void view.offsetWidth;
+        ioN = new IntersectionObserver(function (l) { l.forEach(function (x) { if (x.isIntersecting) { ioN.unobserve(x.target); partir(x.target); } }); }, { rootMargin: '0px 0px -40px 0px' });
+        attente.forEach(function (x) { ioN.observe(x.e); });
+      }
+    } else { bs.forEach(function (b, i) { b.style.width = W[i]; }); rs.forEach(function (r, i) { r.style.strokeDashoffset = R[i]; }); }
+    mem = { b: W, r: R, n: N };
+  }
+  function partir(e) { attente = attente.filter(function (x) { if (e && x.e !== e) return true; x.f(); return false; }); }
+  function finir() { toutMontrer(); partir(null); tous(NOMBRES).forEach(remettre); } // impression : tout à sa vraie valeur
+
+  function jouer(entree) {
+    tous('.btn').forEach(function (b) { if (/[›→]\s*$/.test(b.textContent)) b.classList.add('fx-nue'); }); // ce bouton a déjà sa flèche
+    if (entree) apparaitre(); else if (io) io.disconnect();
+    vivants(entree);
+  }
+  function cle() { var h = view.querySelector('h1'); return (view.getAttribute('data-v') || '') + '|' + (h ? h.textContent : ''); }
+  function demarrer() {
+    view = document.getElementById('view'); if (!view) return;
+    new MutationObserver(function () { var k = cle(), e = k !== page; page = k; jouer(e); }).observe(view, { childList: true });
+    view.addEventListener('focusin', toutMontrer); window.addEventListener('beforeprint', finir);
+    if (view.firstChild) { page = cle(); jouer(true); }
+  }
+  window.EMP_FX = {
+    regler: function (n, oui) { H.classList.toggle('fx' + n, !!oui); if (!oui && n === 1) toutMontrer(); if (!oui && n === 2 && view) finir(); },
+    rejouer: function () { if (view) jouer(true); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+[1, 2, 3, 4].forEach(function (n) { EMP_FX.regler(n, true); });
 </script>
 </body>
 </html>
