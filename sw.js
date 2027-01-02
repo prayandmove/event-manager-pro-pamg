@@ -1,6 +1,6 @@
 /* Event Manager Pro — service worker : l'application s'installe et s'ouvre même sans réseau.
    Les données en ligne (Supabase) ne passent JAMAIS par le cache : elles vont toujours directement au serveur. */
-const VERSION = '8.6';
+const VERSION = '8.7';
 const PREFIX = 'emp-pamg-';
 const CACHE = PREFIX + VERSION;
 /* v7.3 : texte des nouveautés (rôle, réunion, mission, date changée), en français, allemand et anglais.
@@ -81,6 +81,8 @@ self.addEventListener('fetch', e => {
   // Supabase (comptes, données, fichiers, direct) et WhatsApp : toujours en direct, jamais en cache
   if (/supabase\.(co|in)$/.test(url.hostname) || url.hostname.endsWith('supabase.co') || /whatsapp|wa\.me/.test(url.hostname)) return;
   if (url.origin === location.origin && !url.pathname.startsWith(new URL(self.registration.scope).pathname)) return;
+  // Les vidéos d'aide (environ 18 Mo chacune) ne sont jamais gardées dans le téléphone
+  if (url.pathname.includes('/videos/')) return;
   if (req.mode === 'navigate') {
     // Le réseau d'abord (nouvelle version tout de suite), le cache si pas de connexion
     e.respondWith(fetch(req).then(res => {
